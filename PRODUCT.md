@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React with TypeScript for the frontend. Go for the backend (preferred by the brief). The build tool, the component source and the test tools are delegated: Vite, Tailwind CSS v4 and shadcn/ui, because each one lets us reuse maintained components.
+React with TypeScript for the frontend. Go for the backend (preferred by the brief). The frontend uses Vite and plain CSS. The calculator is one object with its own material and light, so a component library does not help.
 
 ## Users
 
@@ -34,7 +34,7 @@ Short sessions, many times a day. Users type more than they click on desktop. On
 - The frontend validates input, handles errors and supports small screens.
 - Unit tests cover both layers.
 - Effort budget in the brief: 2 to 4 hours. Correctness, clarity and maintainability come before extra features.
-- Undecided: the final visual direction. The design lab exists to decide it.
+- Decided: the visual direction is a cobalt blue pocket calculator with soft rubber keys. It won against four other designs.
 
 ## Evidence on Hand
 
@@ -46,7 +46,7 @@ No user research, metrics or brand assets. Do not invent testimonials, usage num
 2. The expression stays visible, so the user can check what was calculated.
 3. The keyboard and the pointer do the same things.
 4. An error names the problem and the next step, and it never destroys the input.
-5. Reuse a maintained component before you write a new one.
+5. The object obeys one light and one point of view, so every shadow explains the form.
 
 ## Accessibility & Inclusion
 

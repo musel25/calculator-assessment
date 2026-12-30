@@ -1,21 +1,18 @@
-# React + TypeScript + Vite + shadcn/ui
+# Calculator frontend
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+React 19, TypeScript and Vite. See the [main README](../README.md) for the product and the design decisions.
 
-## Adding components
+| Command            | Result                                                   |
+| ------------------ | -------------------------------------------------------- |
+| `npm run dev`      | Starts the dev server                                    |
+| `npm run build`    | Checks the types and builds to `dist/`                   |
+| `npm run check`    | Runs the type check, ESLint, Prettier and the unit tests |
+| `npm run coverage` | Runs the unit tests and prints the coverage              |
 
-To add components to your app, run the following command:
+## Structure
 
-```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `src/components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button"
-```
+| Folder                | Content                                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `src/calculator`      | The logic, without any look: a pure reducer, the API contract, the HTTP client, the in-memory client and the keyboard |
+| `src/device`          | The look: case, display and keypad                                                                                    |
+| `scripts/capture.mjs` | Takes pictures of all states in a real browser, for design reviews                                                    |
