@@ -1,0 +1,12 @@
+services:
+  calculator:
+    build: .
+    image: calculator:latest
+    container_name: calculator
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
