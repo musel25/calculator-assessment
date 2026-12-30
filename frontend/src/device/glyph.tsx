@@ -1,7 +1,6 @@
 import type { CalculatorKey } from "../calculator/state"
 
 const TEXT: Partial<Record<CalculatorKey, string>> = {
-  decimal: ".",
   add: "+",
   subtract: "−",
   multiply: "×",
@@ -21,10 +20,16 @@ export function Glyph({ name }: { name: CalculatorKey }) {
           <path d="M3 13.6 6.2 12l4 8.2L15 4.5h6.4" />
         </svg>
       )
+    case "decimal":
+      return (
+        <svg viewBox="0 0 24 24" className="glyph" aria-hidden>
+          <circle cx="12" cy="14.6" r="1.1" />
+        </svg>
+      )
     case "backspace":
       return (
         <svg viewBox="0 0 24 24" className="glyph" aria-hidden>
-          <path d="M9 5.5h11.5v13H9L3 12zM12.4 9.4l5 5.2M17.4 9.4l-5 5.2" />
+          <path d="M8.4 5.5h11.5v13H8.4L2.4 12zM11.6 9.4l5 5.2M16.6 9.4l-5 5.2" />
         </svg>
       )
     case "power":

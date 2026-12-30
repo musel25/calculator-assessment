@@ -20,7 +20,8 @@
 }
 
 .scene {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Fine grey noise. Blended as soft light, it gives the metal, the plastic and the table their matt surface. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.4 .4 .4 0 -.1 .4 .4 .4 0 -.1 .4 .4 .4 0 -.1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 
   container: scene / size;
   position: relative;
@@ -42,7 +43,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--grain);
+  background: var(--grain) 0 0 / 110px;
   opacity: 0.3;
   mix-blend-mode: soft-light;
   pointer-events: none;
@@ -52,13 +53,13 @@
   --columns: 4;
   --rows: 6;
   --glass: 1.9;
-  --places: 8;
+  --min-places: 8;
   --margin: 14px;
   --u: min((100cqi - 2 * var(--margin)) / (var(--columns) + 0.44), 92px);
-  --v: clamp(44px, (100cqb - 2 * var(--margin) - var(--u) * (var(--glass) + 0.79)) / var(--rows), var(--u));
+  --v: clamp(44px, (100cqb - 2 * var(--margin) - var(--u) * (var(--glass) + 0.76)) / var(--rows), var(--u));
   --pad: calc(var(--u) * 0.22);
   --radius: calc(var(--u) * 0.5);
-  --wall: calc(var(--u) * 0.24);
+  --wall: calc(var(--u) * 0.21);
 
   position: relative;
   width: calc(var(--u) * var(--columns) + var(--pad) * 2);
@@ -72,11 +73,11 @@
     --columns: 6;
     --rows: 4;
     --glass: 1.9;
-    --places: 12;
-    --margin: clamp(12px, 5cqb, 44px);
+    --min-places: 13;
+    --margin: clamp(12px, min(5cqb, 7cqi), 56px);
     --u: min(
       (100cqi - 2 * var(--margin)) / (var(--columns) + 0.44),
-      (100cqb - 2 * var(--margin)) / (var(--glass) + 0.79 + 0.9 * 4),
+      (100cqb - 2 * var(--margin)) / (var(--glass) + 0.76 + 0.9 * 4),
       136px
     );
     --v: calc(var(--u) * 0.9);
@@ -89,6 +90,7 @@
   display: grid;
   gap: calc(var(--u) * 0.2);
   padding: var(--pad);
+  overflow: clip;
   border-radius: var(--radius);
   background:
     radial-gradient(
@@ -97,17 +99,6 @@
       transparent 74%
     ),
     linear-gradient(158deg, #3156c4 0%, #2849b2 34%, #203c99 68%, #193083 100%);
-}
-
-.device-face::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--grain);
-  opacity: 0.5;
-  mix-blend-mode: soft-light;
-  pointer-events: none;
 }
 
 /* The polished edge. It is bright where it faces the light, and bright again where the table reflects in it. */
@@ -136,24 +127,22 @@
   pointer-events: none;
 }
 
-/* The light becomes weaker with distance: the corner near it is brighter than the far corner, keys included. */
+/* One layer over the whole plate, keys included: the light becomes weaker with distance, and no surface is quite smooth. */
 .device-light {
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
-  background: linear-gradient(
-    145deg,
-    rgb(255 255 255 / 0.08) 0%,
-    rgb(255 255 255 / 0) 42%,
-    rgb(4 8 40 / 0) 60%,
-    rgb(4 8 40 / 0.07) 100%
-  );
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.5) 0%, transparent 44% 58%, rgb(0 0 0 / 0.4) 100%),
+    var(--grain) 0 0 / 110px;
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
   pointer-events: none;
 }
 
 /*
  * The front side. Each part is the outline of the plate, moved down, so the lines follow the round corners:
- * first the bottom shell, then the dark joint, then the side of the plate. The table throws some warm light back.
+ * the bottom shell, the joint, and the side of the plate, which turns away from the light.
  */
 .device-wall,
 .device-wall::before,
@@ -163,53 +152,59 @@
   border-radius: var(--radius);
 }
 
+/* The bottom shell. The table throws a little warm light back on it. */
 .device-wall {
   background:
     linear-gradient(
       90deg,
-      rgb(120 146 240 / 0.3) 0,
-      transparent var(--radius),
-      transparent calc(100% - var(--radius)),
+      rgb(120 146 240 / 0.26) 0,
+      transparent var(--radius) calc(100% - var(--radius)),
       rgb(2 5 28 / 0.6) 100%
     ),
-    linear-gradient(
-      to top,
-      #8a6a86 0,
-      #2b2d5e calc(var(--wall) * 0.07),
-      #141f58 calc(var(--wall) * 0.22),
-      #101a4c calc(var(--wall) * 0.46)
-    );
+    linear-gradient(to top, #5f4d74 0, #1c2558 calc(var(--wall) * 0.2), #16225c calc(var(--wall) * 0.4));
 }
 
 .device-wall::before {
   content: "";
   bottom: calc(var(--wall) * 0.42);
-  background: #03061c;
+  background: #070c2c;
+  /* The upper edge of the bottom shell faces up, so it takes some light. */
+  box-shadow: 0 max(1px, calc(var(--u) * 0.01)) 0 #33499b;
 }
 
 .device-wall::after {
   content: "";
-  bottom: calc(var(--wall) * 0.49);
+  bottom: calc(var(--wall) * 0.47);
   background:
     linear-gradient(
       90deg,
-      rgb(150 176 255 / 0.42) 0,
-      transparent var(--radius),
-      transparent calc(100% - var(--radius)),
+      rgb(150 176 255 / 0.36) 0,
+      transparent var(--radius) calc(100% - var(--radius)),
       rgb(2 5 28 / 0.55) 100%
     ),
-    linear-gradient(to top, #4d69cf 0, #2a45a6 calc(var(--wall) * 0.06), #1c3188 calc(var(--wall) * 0.5));
+    linear-gradient(to top, #14226a 0, #1d3189 calc(var(--wall) * 0.2), #233a9b calc(var(--wall) * 0.53));
 }
 
-/* Three shadows: a dark one where the case meets the table, a soft one, and a wide one from the whole room. */
-.device-shadow {
+/* Two shadows stay at the place where the case meets the table. */
+.device-shadow,
+.device-shadow::before {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: var(--radius);
+}
+
+.device-shadow {
   box-shadow:
     0 calc(var(--u) * 0.03) calc(var(--u) * 0.05) rgb(58 18 24 / 0.6),
-    calc(var(--u) * 0.06) calc(var(--u) * 0.16) calc(var(--u) * 0.22) rgb(84 32 36 / 0.38),
-    calc(var(--u) * 0.2) calc(var(--u) * 0.46) calc(var(--u) * 0.6) rgb(108 48 48 / 0.32),
-    calc(var(--u) * 0.44) calc(var(--u) * 1.05) calc(var(--u) * 1.3) rgb(126 62 56 / 0.3);
+    calc(var(--u) * 0.05) calc(var(--u) * 0.14) calc(var(--u) * 0.2) rgb(84 32 36 / 0.4);
+}
+
+/* The wide shadow moves away from the light. */
+.device-shadow::before {
+  content: "";
+  box-shadow:
+    calc(var(--u) * 0.18) calc(var(--u) * 0.4) calc(var(--u) * 0.56) rgb(108 48 48 / 0.3),
+    calc(var(--u) * 0.34) calc(var(--u) * 0.8) calc(var(--u) * 1.1) rgb(126 62 56 / 0.2);
+  translate: calc(var(--light-x) * var(--u) * -0.09) calc(var(--light-y) * var(--u) * -0.07);
 }

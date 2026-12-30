@@ -59,9 +59,9 @@ describe("the calculator", () => {
 
   it("shows that the service is busy", async () => {
     render(<App client={silentClient} />)
-    expect(screen.queryByText("BUSY")).not.toBeInTheDocument()
+    expect(screen.getByText("BUSY")).not.toHaveAttribute("data-on")
     await userEvent.keyboard("1+1=")
-    expect(screen.getByText("BUSY")).toBeInTheDocument()
+    expect(screen.getByText("BUSY")).toHaveAttribute("data-on")
   })
 
   it("gives every key a different name", () => {

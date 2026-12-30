@@ -18,7 +18,7 @@
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: var(--v);
   /* The space round the outer keys is outside the grid, so the keys line up with the glass. */
-  margin: calc(var(--u) * -0.055) calc(var(--u) * -0.045);
+  margin: calc(var(--u) * -0.065) calc(var(--u) * -0.045);
 }
 
 @container scene (min-width: 700px) or (min-aspect-ratio: 3/4) {
@@ -40,17 +40,20 @@
   --side-dark: #7f796e;
   --ink: #17224f;
   --glow: rgb(255 255 255 / 0.95);
-  --dip: rgb(70 60 44 / 0.2);
+  --dip: rgb(70 60 44 / 0.17);
 
-  --rise: calc(var(--u) * 0.13);
+  /* The part of the front side that is visible, and the part of the top that covers the case at the back. */
+  --rise: calc(var(--u) * 0.115);
+  --lift: calc(var(--u) * 0.075);
+  --gap: calc(var(--u) * 0.014);
   --corner: calc(var(--u) * 0.16);
 
   position: relative;
-  margin: calc(var(--u) * 0.055) calc(var(--u) * 0.045);
+  margin: calc(var(--u) * 0.065) calc(var(--u) * 0.045);
   padding: 0;
   border: 0;
   border-radius: var(--corner);
-  background: #04071f;
+  background: linear-gradient(#0c1650, #050a2a 40%);
   color: var(--ink);
   font:
     540 calc(var(--u) * 0.35) / 1 "Archivo Variable",
@@ -62,8 +65,8 @@
   -webkit-tap-highlight-color: transparent;
   /* The edge of the hole. Its front side faces the light. */
   box-shadow:
-    0 0 0 max(1px, calc(var(--u) * 0.012)) rgb(5 10 46 / 0.75),
-    0 calc(var(--u) * 0.022) 0 0 rgb(132 162 255 / 0.5);
+    0 0 0 max(1px, calc(var(--u) * 0.01)) rgb(6 12 54 / 0.6),
+    calc(var(--u) * 0.008) calc(var(--u) * 0.02) 0 0 rgb(132 162 255 / 0.42);
   transition: --press 340ms linear(0, 0.42 9%, 0.83 18%, 1.07 27%, 1.13 34%, 1.08 46%, 0.99 62%, 0.985 74%, 1);
 }
 
@@ -75,10 +78,10 @@
   z-index: -1;
   border-radius: inherit;
   box-shadow:
-    calc(var(--u) * (0.03 - var(--press) * 0.02)) calc(var(--u) * (0.07 - var(--press) * 0.05)) calc(var(--u) * 0.07)
-      rgb(3 7 40 / calc(0.55 - var(--press) * 0.25)),
-    calc(var(--u) * (0.09 - var(--press) * 0.07)) calc(var(--u) * (0.19 - var(--press) * 0.15))
-      calc(var(--u) * (0.2 - var(--press) * 0.12)) rgb(3 7 40 / calc(0.5 - var(--press) * 0.25));
+    calc(var(--u) * (0.025 - var(--press) * 0.02)) calc(var(--u) * (0.06 - var(--press) * 0.05)) calc(var(--u) * 0.06)
+      rgb(3 7 40 / calc(0.46 - var(--press) * 0.26)),
+    calc(var(--u) * (0.08 - var(--press) * 0.07)) calc(var(--u) * (0.17 - var(--press) * 0.15))
+      calc(var(--u) * (0.19 - var(--press) * 0.12)) rgb(3 7 40 / calc(0.4 - var(--press) * 0.24));
 }
 
 .key:active,
@@ -95,7 +98,7 @@
   --side-dark: #1b4d80;
   --ink: #0a1a45;
   --glow: rgb(214 238 255 / 0.85);
-  --dip: rgb(10 50 110 / 0.26);
+  --dip: rgb(10 50 110 / 0.23);
   font-size: calc(var(--u) * 0.42);
 }
 
@@ -107,7 +110,7 @@
   --side-dark: #090e27;
   --ink: #e9eeff;
   --glow: rgb(148 170 238 / 0.55);
-  --dip: rgb(4 8 32 / 0.42);
+  --dip: rgb(4 8 32 / 0.38);
 }
 
 .key[data-kind="equals"] {
@@ -118,61 +121,76 @@
   --side-dark: #7c3300;
   --ink: #2a1000;
   --glow: rgb(255 226 190 / 0.85);
-  --dip: rgb(140 48 0 / 0.3);
+  --dip: rgb(140 48 0 / 0.26);
   font-size: calc(var(--u) * 0.42);
 }
 
-/* The hole hides what goes below the case. The key can still stand out at the back. */
+/* The hole hides what goes below the case, but the key can stand out at the back. */
 .key-hole {
   position: absolute;
   inset: 0;
-  clip-path: inset(calc(var(--u) * -0.2) 0 0 round 0 0 var(--corner) var(--corner));
+  clip-path: inset(calc(var(--u) * -0.2) 0 var(--gap) round 0 0 var(--corner) var(--corner));
 }
 
-/* The sides of the key. The front side is the widest, because the eye is in front. It is dark near the hole. */
+/* The front edge of the hole keeps the lowest part of the key dark, at every height. */
+.key-hole::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--gap);
+  height: calc(var(--u) * 0.05);
+  border-radius: 0 0 var(--corner) var(--corner);
+  background: linear-gradient(to top, rgb(3 6 32 / 0.5), transparent);
+}
+
+/* The sides of the key. The front side is the widest, because the eye is in front. At full travel the top is level with the case. */
 .key-body {
   position: absolute;
-  inset: calc(var(--rise) * -0.4) calc(var(--u) * 0.012) calc(var(--u) * 0.014);
-  border-radius: var(--corner) var(--corner) calc(var(--corner) * 0.92) calc(var(--corner) * 0.92);
+  inset: calc(var(--lift) * -1) calc(var(--u) * 0.012) var(--gap);
+  border-radius: var(--corner);
   background:
     linear-gradient(
       90deg,
-      rgb(255 255 255 / 0.34) 0,
-      transparent var(--corner),
-      transparent calc(100% - var(--corner)),
-      rgb(0 0 0 / 0.34) 100%
+      rgb(255 255 255 / 0.3) 0,
+      transparent var(--corner) calc(100% - var(--corner)),
+      rgb(0 0 0 / 0.32) 100%
     ),
-    linear-gradient(to top, var(--side-dark) 0, var(--side) var(--rise), var(--side) 100%);
-  translate: 0 calc(var(--press) * var(--rise) * 0.74);
+    linear-gradient(to top, var(--side-dark) 0, var(--side) var(--rise));
+  translate: 0 calc(var(--press) * (var(--lift) + var(--gap)));
 }
 
-/* The top of the key. The round dish for the finger is part of the picture: dark near the light, bright far from it. */
+/* The top of the key. */
 .key-cap {
   position: absolute;
   inset: 0 calc(var(--u) * 0.02) var(--rise);
   display: grid;
   place-items: center;
   border-radius: calc(var(--corner) * 0.92);
-  background: linear-gradient(155deg, var(--cap-light) -6%, var(--cap) 30%, var(--cap) 62%, var(--cap-dark) 112%);
+  background: linear-gradient(155deg, var(--cap-light) -6%, var(--cap) 32%, var(--cap) 62%, var(--cap-dark) 112%);
   box-shadow:
-    inset 0 max(1px, calc(var(--u) * 0.013)) calc(var(--u) * 0.008) var(--glow),
-    inset max(1px, calc(var(--u) * 0.01)) 0 calc(var(--u) * 0.008) color-mix(in oklab, var(--glow), transparent 55%),
-    inset 0 calc(var(--u) * -0.014) calc(var(--u) * 0.02) rgb(0 0 0 / 0.1),
-    0 calc(var(--u) * 0.01) calc(var(--u) * 0.016) rgb(0 0 0 / 0.26);
+    inset 0 max(1px, calc(var(--u) * 0.012)) calc(var(--u) * 0.01) var(--glow),
+    inset max(1px, calc(var(--u) * 0.008)) 0 calc(var(--u) * 0.01) color-mix(in oklab, var(--glow), transparent 55%),
+    inset 0 calc(var(--u) * -0.014) calc(var(--u) * 0.024) rgb(0 0 0 / 0.08),
+    0 calc(var(--u) * 0.008) calc(var(--u) * 0.014) rgb(0 0 0 / 0.24);
+  filter: brightness(calc(1 - var(--press) * 0.05));
 }
 
+/* The round dish for the finger: dark on the side near the light, bright on the far side, with a soft edge. */
 .key-dish {
   position: absolute;
-  inset: calc(var(--u) * 0.055);
+  inset: calc(var(--u) * 0.05);
   /* Half of a small key in both directions. This gives an ellipse there, and round ends on the long keys. */
-  border-radius: calc(var(--u) * 0.39) / calc((var(--v) - var(--u) * 0.27) / 2);
-  background:
-    linear-gradient(150deg, var(--dip) -4%, transparent 44%),
-    linear-gradient(150deg, transparent 52%, color-mix(in oklab, var(--cap-light), transparent 45%) 108%);
+  border-radius: calc(var(--u) * 0.395) / calc((var(--v) - var(--u) * 0.284) / 2);
+  background: linear-gradient(
+    150deg,
+    var(--dip) -4%,
+    transparent 46% 50%,
+    color-mix(in oklab, var(--cap-light), transparent 50%) 108%
+  );
   box-shadow:
-    inset calc(var(--u) * 0.02) calc(var(--u) * 0.035) calc(var(--u) * 0.07) var(--dip),
-    inset calc(var(--u) * -0.01) calc(var(--u) * -0.016) calc(var(--u) * 0.03)
-      color-mix(in oklab, var(--glow), transparent 35%);
+    inset calc(var(--u) * 0.02) calc(var(--u) * 0.036) calc(var(--u) * 0.09) var(--dip),
+    inset calc(var(--u) * -0.012) calc(var(--u) * -0.02) calc(var(--u) * 0.045)
+      color-mix(in oklab, var(--glow), transparent 45%),
+    calc(var(--u) * 0.006) calc(var(--u) * 0.01) calc(var(--u) * 0.02) color-mix(in oklab, var(--glow), transparent 60%);
 }
 
 .key-legend {
@@ -180,11 +198,27 @@
   display: grid;
 }
 
-/* The operator that waits for a number stays down a little, with its light on. */
+/* The font puts + − × ÷ = lower than its digits. This brings them back to the centre of the dish. */
+[data-kind="operator"] .key-legend,
+[data-kind="equals"] .key-legend {
+  translate: 0 -0.08em;
+}
+
+/* The operator that waits for its second number stays most of the way down. */
 .key[data-armed] {
-  --press: 0.55;
-  --cap: #a9d8ff;
-  --cap-light: #e3f4ff;
+  --press: 0.7;
+}
+
+.key[data-armed][data-kind="operator"] {
+  --cap: #7fc1f2;
+  --cap-light: #bfe3ff;
+  --cap-dark: #569cdb;
+}
+
+.key[data-armed][data-kind="function"] {
+  --cap: #364986;
+  --cap-light: #5d73b8;
+  --cap-dark: #25336a;
 }
 
 .key:focus-visible {
@@ -197,14 +231,18 @@
   height: 1.02em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.35;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+.glyph-power {
+  translate: 0 0.06em;
+}
+
 .glyph-power sup {
   position: relative;
-  top: -0.46em;
+  top: -0.38em;
   font-size: 0.64em;
   font-weight: 640;
   line-height: 0;

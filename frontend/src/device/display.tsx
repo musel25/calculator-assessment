@@ -4,11 +4,14 @@ import type { CalculatorState } from "../calculator/state"
 import { SEGMENTS, toPlaces } from "./segments"
 import "./display.css"
 
-/** The display has room for the longest number: fifteen digits and a sign. */
-const PLACES = 16
+/** The sizes of the digits, as the number of places that fill the display. Fifteen digits and a sign fit in the last one. */
+const SIZES = [8, 13, 16]
+const MOST_PLACES = 16
 
 /** One pane of black glass. The solar cell and the LCD are under it. */
 export function Display({ state }: { state: CalculatorState }) {
+  const line = expressionLine(state)
+  const flag = state.failure ? "error" : state.pending ? "busy" : undefined
   return (
     <div className="glass">
       <div className="glass-strip" aria-hidden>
@@ -18,33 +21,32 @@ export function Display({ state }: { state: CalculatorState }) {
         </span>
       </div>
       <div className="lcd">
-        <Line text={expressionLine(state)} />
+        <p className="lcd-line" style={{ "--length": line.length } as CSSProperties}>
+          {line}
+        </p>
+        <span className="lcd-flag" data-on={flag} aria-hidden>
+          {flag === "error" ? "ERROR" : "BUSY"}
+        </span>
         {state.failure ? <p className="lcd-message">{state.failure.message}</p> : <Digits figure={mainFigure(state)} />}
-        {state.pending && <span className="lcd-flag">BUSY</span>}
       </div>
     </div>
   )
 }
 
-/** The calculation in small dots. A long one makes the dots smaller, so nothing is cut off. */
-const Line = ({ text }: { text: string }) => (
-  <p className="lcd-line" style={{ "--length": text.length } as CSSProperties}>
-    {text}
-  </p>
-)
-
 /** Seven-segment digits. The segments that are off stay visible as a weak shadow, as on a real LCD. */
 function Digits({ figure }: { figure: string }) {
-  const places = toPlaces(figure)
+  const lit = toPlaces(figure)
+  const places = SIZES.find((size) => size >= lit.length) ?? MOST_PLACES
   return (
-    <p className="lcd-digits" style={{ "--count": places.length } as CSSProperties}>
+    <p className="lcd-digits" style={{ "--places": places } as CSSProperties}>
       <span className="sr-only">{figure}</span>
-      {Array.from({ length: PLACES }, (_, index) => {
-        const lit = places[index - (PLACES - places.length)] ?? ""
+      {Array.from({ length: MOST_PLACES }, (_, index) => {
+        const isLast = index === MOST_PLACES - 1
+        const names = lit[index - (MOST_PLACES - lit.length)] ?? ""
         return (
           <svg key={index} viewBox="0 0 72 113" aria-hidden>
-            {SEGMENTS.map(({ name, path }) => (
-              <path key={name} d={path} data-on={lit.includes(name) || undefined} />
+            {SEGMENTS.filter(({ name }) => !(isLast && name === ",")).map(({ name, path }) => (
+              <path key={name} d={path} data-on={names.includes(name) || undefined} />
             ))}
           </svg>
         )
