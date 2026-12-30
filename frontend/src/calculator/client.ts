@@ -10,12 +10,7 @@ export interface CalculationRequest {
 }
 
 export type CalculationErrorCode =
-  | "DIVISION_BY_ZERO"
-  | "NEGATIVE_SQUARE_ROOT"
-  | "OUT_OF_RANGE"
-  | "INVALID_OPERAND"
-  | "INCOMPLETE"
-  | "UNAVAILABLE"
+  "DIVISION_BY_ZERO" | "NEGATIVE_SQUARE_ROOT" | "OUT_OF_RANGE" | "INVALID_OPERAND" | "INCOMPLETE" | "UNAVAILABLE"
 
 export interface CalculationFailure {
   code: CalculationErrorCode

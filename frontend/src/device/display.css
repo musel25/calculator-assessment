@@ -109,11 +109,14 @@
   top: calc(var(--u) * 0.13);
   right: calc(var(--u) * 0.14);
   font-size: calc(var(--u) * 0.24);
-  opacity: 0;
+  /* A fast answer must not make the flag flicker, so it comes on late. */
+  animation: turn-on 0s 250ms backwards;
 }
 
-.lcd-flag[data-on] {
-  opacity: 1;
+@keyframes turn-on {
+  from {
+    visibility: hidden;
+  }
 }
 
 .lcd-digits {

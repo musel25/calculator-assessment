@@ -1,19 +1,20 @@
 import { useRef } from "react"
-import { announcement } from "@/calculator/expression"
-import type { CalculatorKey } from "@/calculator/state"
-import type { Calculator } from "@/calculator/use-calculator"
+import { announcement } from "../calculator/expression"
+import type { CalculatorKey, CalculatorState } from "../calculator/state"
 import { Display } from "./display"
 import { Keypad } from "./keypad"
 import { useLight } from "./use-light"
 import "./device.css"
 
 interface DeviceProps {
-  calculator: Calculator
+  state: CalculatorState
+  /** The key that is down on the physical keyboard. */
   heldKey: CalculatorKey | null
+  onPress: (key: CalculatorKey) => void
 }
 
 /** The calculator as an object on a table, seen from slightly in front, with the light at the top left. */
-export function Device({ calculator: { state, press }, heldKey }: DeviceProps) {
+export function Device({ state, heldKey, onPress }: DeviceProps) {
   const scene = useRef<HTMLElement>(null)
   useLight(scene)
   return (
@@ -24,7 +25,7 @@ export function Device({ calculator: { state, press }, heldKey }: DeviceProps) {
         <div className="device-wall" aria-hidden />
         <div className="device-face">
           <Display state={state} />
-          <Keypad state={state} heldKey={heldKey} onPress={press} />
+          <Keypad state={state} heldKey={heldKey} onPress={onPress} />
           <div className="device-light" aria-hidden />
         </div>
       </div>

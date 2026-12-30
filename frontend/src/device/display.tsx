@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
-import { expressionSymbol, mainFigure, stateExpression } from "@/calculator/expression"
-import type { CalculatorState } from "@/calculator/state"
+import { expressionLine, mainFigure } from "../calculator/expression"
+import type { CalculatorState } from "../calculator/state"
 import { SEGMENTS, toPlaces } from "./segments"
 import "./display.css"
 
@@ -18,33 +18,20 @@ export function Display({ state }: { state: CalculatorState }) {
         </span>
       </div>
       <div className="lcd">
-        <Line state={state} />
-        {state.failure ? (
-          <p className="lcd-message">{state.failure.message}</p>
-        ) : (
-          <Digits figure={mainFigure(state)} />
-        )}
-        <span className="lcd-flag" data-on={state.pending !== null || undefined} aria-hidden>
-          BUSY
-        </span>
+        <Line text={expressionLine(state)} />
+        {state.failure ? <p className="lcd-message">{state.failure.message}</p> : <Digits figure={mainFigure(state)} />}
+        {state.pending && <span className="lcd-flag">BUSY</span>}
       </div>
     </div>
   )
 }
 
-/** The calculation in small dots, from the first operator on. A long one makes the dots smaller, so nothing is cut off. */
-function Line({ state }: { state: CalculatorState }) {
-  const expression = stateExpression(state)
-  const parts = expression.operation
-    ? [expression.before, expressionSymbol(expression), expression.after, state.answer !== null ? "=" : ""]
-    : []
-  const text = parts.filter(Boolean).join(" ")
-  return (
-    <p className="lcd-line" style={{ "--length": text.length } as CSSProperties}>
-      {text}
-    </p>
-  )
-}
+/** The calculation in small dots. A long one makes the dots smaller, so nothing is cut off. */
+const Line = ({ text }: { text: string }) => (
+  <p className="lcd-line" style={{ "--length": text.length } as CSSProperties}>
+    {text}
+  </p>
+)
 
 /** Seven-segment digits. The segments that are off stay visible as a weak shadow, as on a real LCD. */
 function Digits({ figure }: { figure: string }) {

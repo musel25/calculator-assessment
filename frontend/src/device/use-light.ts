@@ -6,7 +6,9 @@ import { useEffect, type RefObject } from "react"
  */
 export function useLight(scene: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    if (!window.matchMedia?.("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+    if (
+      !window.matchMedia?.("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches
+    ) {
       return
     }
     const setLight = (x: number, y: number) => {

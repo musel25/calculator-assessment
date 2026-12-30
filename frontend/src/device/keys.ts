@@ -1,4 +1,4 @@
-import type { CalculatorKey, Digit } from "@/calculator/state"
+import type { CalculatorKey, Digit } from "../calculator/state"
 
 export type KeyKind = "digit" | "operator" | "function" | "equals"
 

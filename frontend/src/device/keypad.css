@@ -52,7 +52,9 @@
   border-radius: var(--corner);
   background: #04071f;
   color: var(--ink);
-  font: 540 calc(var(--u) * 0.35) / 1 "Archivo Variable", sans-serif;
+  font:
+    540 calc(var(--u) * 0.35) / 1 "Archivo Variable",
+    sans-serif;
   font-stretch: 106%;
   cursor: pointer;
   touch-action: manipulation;
@@ -133,7 +135,13 @@
   inset: calc(var(--rise) * -0.4) calc(var(--u) * 0.012) calc(var(--u) * 0.014);
   border-radius: var(--corner) var(--corner) calc(var(--corner) * 0.92) calc(var(--corner) * 0.92);
   background:
-    linear-gradient(90deg, rgb(255 255 255 / 0.34) 0, transparent var(--corner), transparent calc(100% - var(--corner)), rgb(0 0 0 / 0.34) 100%),
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.34) 0,
+      transparent var(--corner),
+      transparent calc(100% - var(--corner)),
+      rgb(0 0 0 / 0.34) 100%
+    ),
     linear-gradient(to top, var(--side-dark) 0, var(--side) var(--rise), var(--side) 100%);
   translate: 0 calc(var(--press) * var(--rise) * 0.74);
 }
@@ -163,7 +171,8 @@
     linear-gradient(150deg, transparent 52%, color-mix(in oklab, var(--cap-light), transparent 45%) 108%);
   box-shadow:
     inset calc(var(--u) * 0.02) calc(var(--u) * 0.035) calc(var(--u) * 0.07) var(--dip),
-    inset calc(var(--u) * -0.01) calc(var(--u) * -0.016) calc(var(--u) * 0.03) color-mix(in oklab, var(--glow), transparent 35%);
+    inset calc(var(--u) * -0.01) calc(var(--u) * -0.016) calc(var(--u) * 0.03)
+      color-mix(in oklab, var(--glow), transparent 35%);
 }
 
 .key-legend {
@@ -203,28 +212,72 @@
 }
 
 /* One name in the grid for each key. */
-.key[data-key="sqrt"] { grid-area: sqrt; }
-.key[data-key="power"] { grid-area: power; }
-.key[data-key="negate"] { grid-area: negate; }
-.key[data-key="backspace"] { grid-area: backspace; }
-.key[data-key="clear"] { grid-area: clear; }
-.key[data-key="percent"] { grid-area: percent; }
-.key[data-key="divide"] { grid-area: divide; }
-.key[data-key="multiply"] { grid-area: multiply; }
-.key[data-key="subtract"] { grid-area: subtract; }
-.key[data-key="add"] { grid-area: add; }
-.key[data-key="equals"] { grid-area: equals; }
-.key[data-key="decimal"] { grid-area: decimal; }
-.key[data-key="0"] { grid-area: n0; }
-.key[data-key="1"] { grid-area: n1; }
-.key[data-key="2"] { grid-area: n2; }
-.key[data-key="3"] { grid-area: n3; }
-.key[data-key="4"] { grid-area: n4; }
-.key[data-key="5"] { grid-area: n5; }
-.key[data-key="6"] { grid-area: n6; }
-.key[data-key="7"] { grid-area: n7; }
-.key[data-key="8"] { grid-area: n8; }
-.key[data-key="9"] { grid-area: n9; }
+.key[data-key="sqrt"] {
+  grid-area: sqrt;
+}
+.key[data-key="power"] {
+  grid-area: power;
+}
+.key[data-key="negate"] {
+  grid-area: negate;
+}
+.key[data-key="backspace"] {
+  grid-area: backspace;
+}
+.key[data-key="clear"] {
+  grid-area: clear;
+}
+.key[data-key="percent"] {
+  grid-area: percent;
+}
+.key[data-key="divide"] {
+  grid-area: divide;
+}
+.key[data-key="multiply"] {
+  grid-area: multiply;
+}
+.key[data-key="subtract"] {
+  grid-area: subtract;
+}
+.key[data-key="add"] {
+  grid-area: add;
+}
+.key[data-key="equals"] {
+  grid-area: equals;
+}
+.key[data-key="decimal"] {
+  grid-area: decimal;
+}
+.key[data-key="0"] {
+  grid-area: n0;
+}
+.key[data-key="1"] {
+  grid-area: n1;
+}
+.key[data-key="2"] {
+  grid-area: n2;
+}
+.key[data-key="3"] {
+  grid-area: n3;
+}
+.key[data-key="4"] {
+  grid-area: n4;
+}
+.key[data-key="5"] {
+  grid-area: n5;
+}
+.key[data-key="6"] {
+  grid-area: n6;
+}
+.key[data-key="7"] {
+  grid-area: n7;
+}
+.key[data-key="8"] {
+  grid-area: n8;
+}
+.key[data-key="9"] {
+  grid-area: n9;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .key {

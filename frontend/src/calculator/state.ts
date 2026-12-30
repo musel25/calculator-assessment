@@ -20,19 +20,12 @@ export type CalculatorKey =
   | "clear"
   | "equals"
 
-export type Side = "left" | "right"
-
-export interface HistoryEntry {
-  id: number
-  request: CalculationRequest
-  outcome: { result: string } | { failure: CalculationFailure }
-  durationMs: number
-}
+type Side = "left" | "right"
 
 interface PendingCalculation {
   id: number
   request: CalculationRequest
-  /** Where the result goes: the answer line, or back into an operand that is still in use. */
+  /** Where the result goes: the answer, or back into the second operand. */
   target: "answer" | "right"
   /** The operator that was pressed to continue from this result. */
   next?: Operation
@@ -45,26 +38,15 @@ export interface CalculatorState {
   answer: string | null
   failure: CalculationFailure | null
   pending: PendingCalculation | null
-  /** Input that arrived while a request was in flight. It replays when the answer lands. */
-  queued: InputAction[]
-  history: HistoryEntry[]
+  /** Keys that a person pressed while a request was in flight. They replay when the answer arrives. */
+  queued: CalculatorKey[]
   nextId: number
 }
 
-/** The parts of a calculation that a text field can change. */
-export type ExpressionEdit = Partial<Pick<CalculatorState, "left" | "operation" | "right">>
-
-export type InputAction =
-  | { type: "press"; key: CalculatorKey }
-  | { type: "edit"; change: ExpressionEdit }
-  | { type: "recall"; value: string }
-
 export type CalculatorAction =
-  | InputAction
-  | { type: "resolved"; id: number; result: string; durationMs: number }
-  | { type: "rejected"; id: number; failure: CalculationFailure; durationMs: number }
-  | { type: "clearHistory" }
-  | { type: "load"; state: CalculatorState }
+  | { type: "press"; key: CalculatorKey }
+  | { type: "resolved"; id: number; result: string }
+  | { type: "rejected"; id: number; failure: CalculationFailure }
 
 export const INITIAL_STATE: CalculatorState = {
   left: "",
@@ -74,7 +56,6 @@ export const INITIAL_STATE: CalculatorState = {
   failure: null,
   pending: null,
   queued: [],
-  history: [],
   nextId: 1,
 }
 
@@ -84,33 +65,22 @@ export const activeSide = (state: CalculatorState): Side =>
 
 export function calculatorReducer(state: CalculatorState, action: CalculatorAction): CalculatorState {
   switch (action.type) {
-    case "load":
-      return action.state
-    case "clearHistory":
-      return { ...state, history: [] }
-    case "resolved":
-      return state.pending?.id === action.id ? resolve(state, action.result, action.durationMs) : state
-    case "rejected":
-      return state.pending?.id === action.id ? reject(state, action.failure, action.durationMs) : state
-  }
-
-  const isClear = action.type === "press" && action.key === "clear"
-  if (state.pending && !isClear) return { ...state, queued: [...state.queued, action] }
-
-  switch (action.type) {
     case "press":
-      return press(state, action.key)
-    case "edit":
-      return { ...state, ...action.change, answer: null, failure: null }
-    case "recall":
-      return recall(state, action.value)
+      // Only clear acts at once while the service works.
+      return state.pending && action.key !== "clear"
+        ? { ...state, queued: [...state.queued, action.key] }
+        : press(state, action.key)
+    case "resolved":
+      return state.pending?.id === action.id ? resolve(state, action.result) : state
+    case "rejected":
+      return state.pending?.id === action.id ? { ...state, pending: null, queued: [], failure: action.failure } : state
   }
 }
 
 function press(state: CalculatorState, key: CalculatorKey): CalculatorState {
   switch (key) {
     case "clear":
-      return { ...INITIAL_STATE, history: state.history, nextId: state.nextId }
+      return { ...INITIAL_STATE, nextId: state.nextId }
     case "equals":
       return pressEquals(state)
     case "backspace":
@@ -227,12 +197,6 @@ function pressBackspace(state: CalculatorState): CalculatorState {
 
 const removeLast = (entry: string) => (entry.includes("e") ? "" : entry.slice(0, -1))
 
-/** Puts an earlier answer into the operand that is waiting for a number. */
-function recall(state: CalculatorState, value: string): CalculatorState {
-  const base = forNewEntry(state)
-  return { ...base, [activeSide(base)]: value }
-}
-
 /** Continues from a finished answer: the answer becomes the first operand. */
 function fromAnswer(state: CalculatorState): CalculatorState {
   if (state.answer === null) return state
@@ -249,27 +213,11 @@ function send(state: CalculatorState, pending: Omit<PendingCalculation, "id">): 
   return { ...state, pending: { ...pending, id: state.nextId }, nextId: state.nextId + 1 }
 }
 
-function resolve(state: CalculatorState, result: string, durationMs: number): CalculatorState {
-  const { id, request, target, next } = state.pending!
-  const settled: CalculatorState = {
-    ...state,
-    pending: null,
-    queued: [],
-    history: [...state.history, { id, request, outcome: { result }, durationMs }],
-  }
+function resolve(state: CalculatorState, result: string): CalculatorState {
+  const { target, next } = state.pending!
+  const settled: CalculatorState = { ...state, pending: null, queued: [] }
   const answered: CalculatorState = next
     ? { ...settled, left: result, operation: next, right: "" }
     : { ...settled, [target]: result }
-  return state.queued.reduce<CalculatorState>(calculatorReducer, answered)
-}
-
-function reject(state: CalculatorState, failure: CalculationFailure, durationMs: number): CalculatorState {
-  const { id, request } = state.pending!
-  return {
-    ...state,
-    pending: null,
-    queued: [],
-    failure,
-    history: [...state.history, { id, request, outcome: { failure }, durationMs }],
-  }
+  return state.queued.reduce((current, key) => calculatorReducer(current, { type: "press", key }), answered)
 }

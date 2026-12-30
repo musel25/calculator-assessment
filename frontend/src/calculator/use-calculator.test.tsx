@@ -14,7 +14,6 @@ function Harness({ client }: { client: CalculatorClient }) {
       <output>{state.answer ?? state.failure?.message ?? (state.pending ? "waiting" : state.left)}</output>
       <span data-testid="held">{heldKey}</span>
       <button onClick={() => press("7")}>seven</button>
-      <input aria-label="note" />
     </>
   )
 }
@@ -47,11 +46,8 @@ describe("useCalculator with a keyboard", () => {
     expect(signal?.aborted).toBe(true)
   })
 
-  it("leaves text fields and focused buttons alone", async () => {
+  it("lets Enter press the button that has the focus", async () => {
     render(<Harness client={createMockClient({ latencyMs: 0 })} />)
-    await userEvent.type(screen.getByLabelText("note"), "12")
-    expect(screen.getByRole("status")).toBeEmptyDOMElement()
-
     act(() => screen.getByText("seven").focus())
     await userEvent.keyboard("{Enter}")
     expect(screen.getByRole("status")).toHaveTextContent("7")

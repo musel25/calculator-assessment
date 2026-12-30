@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatAnswer } from "@/calculator/number"
+import { formatAnswer } from "../calculator/number"
 import { toPlaces } from "./segments"
 
 describe("toPlaces", () => {

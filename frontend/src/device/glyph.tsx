@@ -1,4 +1,4 @@
-import type { CalculatorKey } from "@/calculator/state"
+import type { CalculatorKey } from "../calculator/state"
 
 const TEXT: Partial<Record<CalculatorKey, string>> = {
   decimal: ".",

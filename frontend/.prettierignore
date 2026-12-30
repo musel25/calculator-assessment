@@ -1,7 +1,3 @@
-node_modules/
-coverage/
-.pnpm-store/
-pnpm-lock.yaml
+dist
+coverage
 package-lock.json
-pnpm-lock.yaml
-yarn.lock

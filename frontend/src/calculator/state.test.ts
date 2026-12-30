@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { toFailure } from "./client"
 import { evaluate } from "./mock-client"
-import {
-  calculatorReducer,
-  INITIAL_STATE,
-  type CalculatorKey,
-  type CalculatorState,
-  type ExpressionEdit,
-} from "./state"
+import { calculatorReducer, INITIAL_STATE, type CalculatorKey, type CalculatorState } from "./state"
 
 const WORDS: Record<string, CalculatorKey> = {
   "+": "add",
@@ -32,9 +26,9 @@ function settle(state: CalculatorState): CalculatorState {
   if (!state.pending) return state
   const { id, request } = state.pending
   try {
-    return settle(calculatorReducer(state, { type: "resolved", id, result: evaluate(request), durationMs: 1 }))
+    return settle(calculatorReducer(state, { type: "resolved", id, result: evaluate(request) }))
   } catch (error) {
-    return calculatorReducer(state, { type: "rejected", id, failure: toFailure(error), durationMs: 1 })
+    return calculatorReducer(state, { type: "rejected", id, failure: toFailure(error) })
   }
 }
 
@@ -100,10 +94,8 @@ describe("entry", () => {
     expect(view(run("12+3<<<"))).toMatchObject({ left: "1", operation: null })
   })
 
-  it("clears the calculation and keeps the history", () => {
-    const state = run("2+2=C")
-    expect(view(state)).toEqual({ left: "", operation: null, right: "", answer: null, failure: null })
-    expect(state.history).toHaveLength(1)
+  it("clears the calculation", () => {
+    expect(view(run("2+2=C"))).toEqual({ left: "", operation: null, right: "", answer: null, failure: null })
   })
 })
 
@@ -138,7 +130,7 @@ describe("chained operations", () => {
   it("cancels the request when the user clears", () => {
     const state = [..."2+2=C"].reduce(press, INITIAL_STATE)
     expect(state.pending).toBeNull()
-    const late = calculatorReducer(state, { type: "resolved", id: 1, result: "4", durationMs: 1 })
+    const late = calculatorReducer(state, { type: "resolved", id: 1, result: "4" })
     expect(late.answer).toBeNull()
   })
 })
@@ -183,41 +175,18 @@ describe("failures", () => {
     expect(run("5+=").failure?.code).toBe("INCOMPLETE")
   })
 
-  it("records failures in the history", () => {
-    expect(run("1/0=").history[0].outcome).toHaveProperty("failure.code", "DIVISION_BY_ZERO")
-  })
-
-  it("lets equals retry after the service was unavailable", () => {
-    const sent = [..."2+2="].reduce(press, INITIAL_STATE)
+  it.each([
+    ["2+2=", "4"],
+    ["15%", "0.15"],
+    ["144r", "12"],
+  ])("lets equals retry %s after the service was unavailable", (keys, answer) => {
+    const sent = [...keys].reduce(press, INITIAL_STATE)
     const failed = calculatorReducer(sent, {
       type: "rejected",
       id: sent.pending!.id,
       failure: toFailure(new TypeError("Failed to fetch")),
-      durationMs: 1,
     })
     expect(failed.failure?.code).toBe("UNAVAILABLE")
-    expect(settle(press(failed, "=")).answer).toBe("4")
-  })
-})
-
-describe("form input", () => {
-  it("changes one part at a time and calculates the result", () => {
-    const edits: ExpressionEdit[] = [{ left: "15" }, { operation: "percentage" }, { right: "80" }]
-    const state = edits.reduce<CalculatorState>(
-      (current, change) => calculatorReducer(current, { type: "edit", change }),
-      INITIAL_STATE
-    )
-    expect(settle(press(state, "=")).answer).toBe("12")
-  })
-
-  it("removes the old answer when a part changes", () => {
-    const edited = calculatorReducer(run("2+3="), { type: "edit", change: { right: "4" } })
-    expect(edited).toMatchObject({ left: "2", operation: "add", right: "4", answer: null })
-  })
-
-  it("puts an earlier answer into the number that is waiting", () => {
-    const waiting = run("10+")
-    expect(calculatorReducer(waiting, { type: "recall", value: "7" }).right).toBe("7")
-    expect(calculatorReducer(run("2+2="), { type: "recall", value: "7" }).left).toBe("7")
+    expect(settle(press(failed, "=")).answer).toBe(answer)
   })
 })

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react"
-import type { CalculatorKey, CalculatorState } from "@/calculator/state"
+import type { CalculatorKey, CalculatorState } from "../calculator/state"
 import { Glyph } from "./glyph"
 import { KEYS, type KeyInfo } from "./keys"
 import "./keypad.css"
