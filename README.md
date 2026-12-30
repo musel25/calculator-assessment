@@ -4,7 +4,7 @@ A calculator with a React frontend and a Go service. The service does all the ar
 
 [![Watch the demo](docs/calculator.webp)](docs/demo.mp4)
 
-**[▶ Watch the demo video](docs/demo.mp4)**
+**[Try it live: calculator.musel.dev](https://calculator.musel.dev)** · **[▶ Watch the demo video](docs/demo.mp4)**
 
 ## Run it
 
@@ -83,6 +83,14 @@ Why these test cases:
 - **Bad JSON, extra fields, a very large body**: a client can send anything.
 - **Fast typing**: keys that you press during a request must not get lost.
 - **Service is down**: the numbers stay, and equals tries again.
+
+## Deployment
+
+The live version runs on my own VPS.
+
+- Docker runs the same image as above, from [`compose.yaml`](compose.yaml).
+- nginx receives the traffic and adds HTTPS, with a free Let's Encrypt certificate.
+- To update it: `git pull && docker compose up -d --build`.
 
 ## Decisions
 
