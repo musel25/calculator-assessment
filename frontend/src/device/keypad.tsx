@@ -48,11 +48,10 @@ const Key = ({ info: { name, label, kind, shortcut }, isHeld, isArmed, onPress }
   >
     <span className="key-hole">
       <span className="key-body">
-        <span className="key-cap">
-          <span className="key-dish" />
-          <span className="key-legend">
-            <Glyph name={name} />
-          </span>
+        <span className="key-cap" />
+        <span className="key-skin" />
+        <span className="key-legend">
+          <Glyph name={name} />
         </span>
       </span>
     </span>

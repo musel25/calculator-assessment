@@ -1,4 +1,9 @@
-/* --press goes from 0 (up) to 1 (down). The body, its wall and its shadow all follow it. */
+/*
+ * The keys are soft silicone rubber. Rubber has no sharp edge and no sharp reflection: the top runs into the sides
+ * in one wide curve, and the shaded side keeps a strong colour, because light goes into the material.
+ *
+ * --press goes from 0 (up) to 1 (down). The body, the dent and the shadow all follow it.
+ */
 @property --press {
   syntax: "<number>";
   inherits: true;
@@ -33,20 +38,18 @@
 }
 
 .key {
-  --cap: #efece5;
-  --cap-light: #ffffff;
-  --cap-dark: #d3cec3;
-  --side: #c3bdb1;
-  --side-dark: #7f796e;
+  --cap: #ece8df;
+  --lit: #fffdf8;
+  --side: #c9bda9;
+  --deep: #a08f76;
+  --shade: rgb(96 78 50 / 0.2);
   --ink: #17224f;
-  --glow: rgb(255 255 255 / 0.95);
-  --dip: rgb(70 60 44 / 0.17);
 
   /* The part of the front side that is visible, and the part of the top that covers the case at the back. */
-  --rise: calc(var(--u) * 0.115);
+  --rise: calc(var(--u) * 0.12);
   --lift: calc(var(--u) * 0.075);
   --gap: calc(var(--u) * 0.014);
-  --corner: calc(var(--u) * 0.16);
+  --corner: calc(var(--u) * 0.23);
 
   position: relative;
   margin: calc(var(--u) * 0.065) calc(var(--u) * 0.045);
@@ -67,7 +70,8 @@
   box-shadow:
     0 0 0 max(1px, calc(var(--u) * 0.01)) rgb(6 12 54 / 0.6),
     calc(var(--u) * 0.008) calc(var(--u) * 0.02) 0 0 rgb(132 162 255 / 0.42);
-  transition: --press 340ms linear(0, 0.42 9%, 0.83 18%, 1.07 27%, 1.13 34%, 1.08 46%, 0.99 62%, 0.985 74%, 1);
+  /* Rubber comes back slowly and hardly swings. */
+  transition: --press 380ms linear(0, 0.2 6%, 0.52 14%, 0.79 23%, 0.95 33%, 1.025 45%, 1.02 60%, 1);
 }
 
 /* The shadow of the key on the case. It is below all keys, and it becomes short when the key goes down. */
@@ -87,41 +91,35 @@
 .key:active,
 .key[data-held] {
   --press: 1;
-  transition: --press 40ms ease-out;
+  transition: --press 60ms ease-out;
 }
 
 .key[data-kind="operator"] {
-  --cap: #67aee8;
-  --cap-light: #a6d6fd;
-  --cap-dark: #458ecf;
-  --side: #3a80bf;
-  --side-dark: #1b4d80;
+  --cap: #62aae8;
+  --lit: #a5d4fb;
+  --side: #2b77bd;
+  --deep: #174f8b;
+  --shade: rgb(8 52 122 / 0.26);
   --ink: #0a1a45;
-  --glow: rgb(214 238 255 / 0.85);
-  --dip: rgb(10 50 110 / 0.23);
   font-size: calc(var(--u) * 0.42);
 }
 
 .key[data-kind="function"] {
-  --cap: #27376d;
-  --cap-light: #4a5f9f;
-  --cap-dark: #1a264f;
-  --side: #1a254f;
-  --side-dark: #090e27;
+  --cap: #293a76;
+  --lit: #5268b0;
+  --side: #141e4c;
+  --deep: #0a1030;
+  --shade: rgb(3 7 38 / 0.4);
   --ink: #e9eeff;
-  --glow: rgb(148 170 238 / 0.55);
-  --dip: rgb(4 8 32 / 0.38);
 }
 
 .key[data-kind="equals"] {
-  --cap: #ff8a22;
-  --cap-light: #ffc078;
-  --cap-dark: #e96a08;
-  --side: #cf6008;
-  --side-dark: #7c3300;
+  --cap: #ff8420;
+  --lit: #ffb977;
+  --side: #d25200;
+  --deep: #8f3000;
+  --shade: rgb(168 44 0 / 0.3);
   --ink: #2a1000;
-  --glow: rgb(255 226 190 / 0.85);
-  --dip: rgb(140 48 0 / 0.26);
   font-size: calc(var(--u) * 0.42);
 }
 
@@ -129,7 +127,7 @@
 .key-hole {
   position: absolute;
   inset: 0;
-  clip-path: inset(calc(var(--u) * -0.2) 0 var(--gap) round 0 0 var(--corner) var(--corner));
+  clip-path: inset(calc(var(--u) * -0.2) calc(var(--u) * 0.012) var(--gap) round 0 0 var(--corner) var(--corner));
 }
 
 /* The front edge of the hole keeps the lowest part of the key dark, at every height. */
@@ -142,63 +140,63 @@
   background: linear-gradient(to top, rgb(3 6 32 / 0.5), transparent);
 }
 
-/* The sides of the key. The front side is the widest, because the eye is in front. At full travel the top is level with the case. */
+/* The body. Its upper and left shoulders turn to the light, the others turn away. At full travel the top is level with the case. */
 .key-body {
   position: absolute;
   inset: calc(var(--lift) * -1) calc(var(--u) * 0.012) var(--gap);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-bottom: var(--rise);
   border-radius: var(--corner);
-  background:
-    linear-gradient(
-      90deg,
-      rgb(255 255 255 / 0.3) 0,
-      transparent var(--corner) calc(100% - var(--corner)),
-      rgb(0 0 0 / 0.32) 100%
-    ),
-    linear-gradient(to top, var(--side-dark) 0, var(--side) var(--rise));
+  background: linear-gradient(to top, var(--deep), var(--side) calc(var(--rise) * 1.1), var(--cap) 60%);
+  box-shadow:
+    inset calc(var(--u) * 0.022) calc(var(--u) * 0.03) calc(var(--u) * 0.05) var(--lit),
+    inset calc(var(--u) * -0.02) 0 calc(var(--u) * 0.05) var(--side);
   translate: 0 calc(var(--press) * (var(--lift) + var(--gap)));
 }
 
-/* The top of the key. */
+/* The top. A blurred shadow in its own colour carries it over the shoulders, so there is no line between top and side. */
 .key-cap {
   position: absolute;
-  inset: 0 calc(var(--u) * 0.02) var(--rise);
-  display: grid;
-  place-items: center;
-  border-radius: calc(var(--corner) * 0.92);
-  background: linear-gradient(155deg, var(--cap-light) -6%, var(--cap) 32%, var(--cap) 62%, var(--cap-dark) 112%);
-  box-shadow:
-    inset 0 max(1px, calc(var(--u) * 0.012)) calc(var(--u) * 0.01) var(--glow),
-    inset max(1px, calc(var(--u) * 0.008)) 0 calc(var(--u) * 0.01) color-mix(in oklab, var(--glow), transparent 55%),
-    inset 0 calc(var(--u) * -0.014) calc(var(--u) * 0.024) rgb(0 0 0 / 0.08),
-    0 calc(var(--u) * 0.008) calc(var(--u) * 0.014) rgb(0 0 0 / 0.24);
-  filter: brightness(calc(1 - var(--press) * 0.05));
+  inset: calc(var(--u) * 0.1) calc(var(--u) * 0.11) calc(var(--rise) + var(--u) * 0.085);
+  border-radius: calc(var(--corner) * 0.55);
+  background: var(--cap);
+  box-shadow: 0 0 calc(var(--u) * 0.06) calc(var(--u) * 0.06) var(--cap);
 }
 
-/* The round dish for the finger: dark on the side near the light, bright on the far side, with a soft edge. */
-.key-dish {
+/* The skin: the top is a low pillow, a finger makes a dent in it, and fine bumps make it matt. */
+.key-skin,
+.key-skin::after {
   position: absolute;
-  inset: calc(var(--u) * 0.05);
-  /* Half of a small key in both directions. This gives an ellipse there, and round ends on the long keys. */
-  border-radius: calc(var(--u) * 0.395) / calc((var(--v) - var(--u) * 0.284) / 2);
-  background: linear-gradient(
-    150deg,
-    var(--dip) -4%,
-    transparent 46% 50%,
-    color-mix(in oklab, var(--cap-light), transparent 50%) 108%
-  );
-  box-shadow:
-    inset calc(var(--u) * 0.02) calc(var(--u) * 0.036) calc(var(--u) * 0.09) var(--dip),
-    inset calc(var(--u) * -0.012) calc(var(--u) * -0.02) calc(var(--u) * 0.045)
-      color-mix(in oklab, var(--glow), transparent 45%),
-    calc(var(--u) * 0.006) calc(var(--u) * 0.01) calc(var(--u) * 0.02) color-mix(in oklab, var(--glow), transparent 60%);
+  inset: 0;
+}
+
+.key-skin {
+  background:
+    radial-gradient(
+      52% 50% at 50% 42%,
+      rgb(from var(--shade) r g b / calc(alpha * 1.5 * var(--press))),
+      transparent 100%
+    ),
+    radial-gradient(75% 70% at 30% 14%, color-mix(in oklab, var(--lit), transparent 38%), transparent 100%),
+    radial-gradient(90% 85% at 84% 104%, var(--shade), transparent 88%);
+}
+
+.key-skin::after {
+  content: "";
+  background: var(--bumps) 0 0 / 84px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
 }
 
 .key-legend {
   position: relative;
   display: grid;
+  scale: calc(1 - var(--press) * 0.035);
 }
 
-/* The font puts + − × ÷ = lower than its digits. This brings them back to the centre of the dish. */
+/* The font puts + − × ÷ = lower than its digits. This brings them back to the centre of the key. */
 [data-kind="operator"] .key-legend,
 [data-kind="equals"] .key-legend {
   translate: 0 -0.08em;
@@ -210,15 +208,15 @@
 }
 
 .key[data-armed][data-kind="operator"] {
-  --cap: #7fc1f2;
-  --cap-light: #bfe3ff;
-  --cap-dark: #569cdb;
+  --cap: #7dc0f3;
+  --lit: #bfe3ff;
+  --side: #3d8bd0;
 }
 
 .key[data-armed][data-kind="function"] {
-  --cap: #364986;
-  --cap-light: #5d73b8;
-  --cap-dark: #25336a;
+  --cap: #3a4e90;
+  --lit: #667cc4;
+  --side: #22306c;
 }
 
 .key:focus-visible {
