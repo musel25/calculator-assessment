@@ -1,0 +1,400 @@
+[data-design="sheet"] {
+  --paper: #fcfdff;
+  --rule: #b7d2f3;
+  --margin-rule: #f39a9a;
+  --ink: #1d3fbb;
+  --ink-soft: #4a65c4;
+  --mark: #dd2f26;
+  --marker: #ffe94a;
+  --marker-ink: #1d2c66;
+  --operator: #fdf7c4;
+
+  &[data-palette="chalkboard"] {
+    --paper: #21473a;
+    --rule: #345c4d;
+    --margin-rule: #6f8f6a;
+    --ink: #f6f8ee;
+    --ink-soft: #c3d6c8;
+    --mark: #ffb0a8;
+    --marker: #ffe27a;
+    --marker-ink: #1c3a30;
+    --operator: #2f6350;
+  }
+
+  &[data-palette="engineering"] {
+    --paper: #e8f1cc;
+    --rule: #b3cf94;
+    --margin-rule: #7fa65c;
+    --ink: #2b2f2a;
+    --ink-soft: #545c4d;
+    --mark: #c22a18;
+    --marker: #ffc24a;
+    --marker-ink: #2b2f2a;
+    --operator: #f6e3a4;
+  }
+
+  &[data-palette="night"] {
+    --paper: #191b3d;
+    --rule: #2d3268;
+    --margin-rule: #6b4aa8;
+    --ink: #ff9ecb;
+    --ink-soft: #a9b4f5;
+    --mark: #8df0ff;
+    --marker: #c9ff6b;
+    --marker-ink: #1c2408;
+    --operator: #343a86;
+  }
+
+  &[data-palette="blush"] {
+    --paper: #ffe4e7;
+    --rule: #f6bcc6;
+    --margin-rule: #e5788d;
+    --ink: #8a1038;
+    --ink-soft: #a63a5d;
+    --mark: #0a6b4c;
+    --marker: #ffb74d;
+    --marker-ink: #4a0a1e;
+    --operator: #ffd3bd;
+  }
+
+  /* The size of one square. Every length in this design is a number of squares. */
+  --columns: 14;
+  --cell: calc(100cqi / var(--columns));
+  color: var(--ink);
+  font-family: "Shantell Sans Variable", sans-serif;
+  font-variation-settings: "INFM" 30, "BNCE" 6;
+  font-variant-numeric: tabular-nums;
+
+  & ::selection {
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+}
+
+.sheet {
+  --inset: calc((100cqi - var(--columns) * var(--cell)) / 2);
+  height: 100%;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px);
+  background-position: var(--inset) 0;
+  background-size: var(--cell) var(--cell);
+}
+
+.sheet-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: round(down, 100cqb, var(--cell));
+  padding: var(--cell);
+}
+
+/* The current sum */
+
+.sheet-current {
+  position: relative;
+  height: calc(var(--cell) * 7);
+}
+
+.sheet-sum {
+  /* The number of squares that one digit takes. A long sum drops from two to one to a half, so it stays on the grid. */
+  --pitch: clamp(0.5, round(down, calc(var(--room) / var(--squares)), 1), var(--pitch-max));
+  --pitch-max: 2;
+  --room: 12;
+  display: grid;
+  justify-items: end;
+  font-size: calc(var(--cell) * var(--pitch) * 0.98);
+}
+
+.sheet-row {
+  display: flex;
+  height: calc(var(--cell) * max(var(--pitch), 1));
+  line-height: 1;
+}
+
+.sheet-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--cell) * var(--pitch));
+  font-weight: 560;
+}
+
+.sheet-square i {
+  position: absolute;
+  left: 100%;
+  font-style: normal;
+  translate: -50% 0.06em;
+}
+
+.sheet-row sup {
+  display: flex;
+  font-size: 0.6em;
+  top: 0;
+
+  & .sheet-square {
+    width: calc(var(--cell) * var(--pitch) / 2);
+  }
+}
+
+.sheet-row[data-answer] {
+  font-weight: 700;
+}
+
+.sheet-current .sheet-sum[data-line] .sheet-row[data-answer] {
+  position: relative;
+  justify-content: flex-end;
+  min-width: calc(var(--cell) * var(--pitch) * var(--squares));
+  border-block: 2.5px solid var(--ink);
+  margin-block: -1.25px;
+}
+
+.sheet-current[data-empty] {
+  opacity: 0.45;
+}
+
+.sheet-mark {
+  position: absolute;
+  stroke: var(--mark);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & path {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 320ms cubic-bezier(0.6, 0, 0.3, 1);
+  }
+
+  & path + path {
+    transition-delay: 160ms;
+  }
+
+  @starting-style {
+    & path {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+
+/* The mark goes in the left column: a tick beside the answer, a cross beside the number to change. */
+.sheet-current .sheet-mark {
+  top: calc(var(--cell) * max(var(--pitch), 1) * var(--row));
+  left: 0;
+  width: calc(var(--cell) * 2);
+  height: calc(var(--cell) * 2);
+}
+
+.sheet-note {
+  position: absolute;
+  inset: calc(var(--cell) * max(var(--pitch), 1) * 2 + 3px) 0 auto 0;
+  color: var(--mark);
+  font-size: calc(var(--cell) * 0.68);
+  font-weight: 560;
+  line-height: calc(var(--cell));
+  background: linear-gradient(var(--paper) 0 0);
+}
+
+.sheet-thinking {
+  display: flex;
+  gap: 0.28em;
+  align-items: center;
+  padding-inline: 0.2em;
+
+  & i {
+    width: 0.16em;
+    height: 0.16em;
+    border-radius: 50%;
+    background: currentColor;
+    animation: sheet-dot 900ms infinite;
+  }
+
+  & i:nth-child(2) { animation-delay: 150ms; }
+  & i:nth-child(3) { animation-delay: 300ms; }
+}
+
+@keyframes sheet-dot {
+  0%, 60%, 100% { opacity: 0.2; }
+  30% { opacity: 1; }
+}
+
+/* Earlier sums. On a phone each one is a single line. */
+
+.sheet-earlier {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-bottom: var(--cell);
+}
+
+.sheet-sum-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  color: var(--ink-soft);
+
+  &:disabled { cursor: default; }
+}
+
+.sheet-earlier .sheet-sum {
+  --pitch: 0.5;
+  display: flex;
+  justify-content: flex-end;
+  font-size: calc(var(--cell) * 0.68);
+}
+
+.sheet-earlier .sheet-row {
+  gap: 0;
+}
+
+.sheet-earlier .sheet-row[data-answer] {
+  min-width: calc(var(--cell) * 4);
+  border: 0;
+  margin: 0;
+  color: var(--ink);
+}
+
+.sheet-earlier .sheet-row[data-answer]::before {
+  content: "=";
+  margin-inline: 0.3em auto;
+  align-self: center;
+}
+
+.sheet-earlier .sheet-square[data-sign] {
+  width: var(--cell);
+}
+
+/* Keys are squares with a pen line round them. */
+
+.sheet-keys .keypad {
+  grid-auto-rows: calc(var(--cell) * 2);
+}
+
+.sheet-keys .keypad-wide {
+  display: none;
+}
+
+.sheet-keys .keypad > button {
+  position: relative;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  font-size: calc(var(--cell) * 1);
+  font-weight: 560;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms;
+
+  /* Pencil shading marks the keys that are not numbers. */
+  &[data-kind="function"],
+  &[data-kind="edit"] {
+    --hatch: color-mix(in oklab, var(--ink), transparent 74%);
+    background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 5px) var(--paper);
+    font-size: calc(var(--cell) * 0.82);
+
+    & > * {
+      z-index: 1;
+    }
+  }
+
+  &[data-kind="operator"] {
+    background: var(--operator);
+  }
+
+  &[data-kind="equals"],
+  &[data-armed] {
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+
+  &:active,
+  &[data-held] {
+    background: var(--ink);
+    color: var(--paper);
+    transition-duration: 0ms;
+  }
+}
+
+.sheet button:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+@container design (min-width: 700px) {
+  .sheet {
+    --columns: 40;
+    --cell: min(calc(100cqi / 40), calc(100cqb / 25));
+  }
+
+  .sheet-page {
+    display: grid;
+    grid-template: 13fr 11fr / 19fr 19fr;
+    column-gap: calc(var(--cell) * 2);
+    width: calc(var(--columns) * var(--cell));
+    margin-inline: auto;
+    padding: var(--cell);
+  }
+
+  /* The fold between the two pages. */
+  .sheet-page::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--cell) * 20 - 1px);
+    width: 2px;
+    background: var(--margin-rule);
+  }
+
+  .sheet-current .sheet-sum {
+    --pitch-max: 3;
+    --room: 19;
+  }
+
+  .sheet-current .sheet-mark {
+    left: calc(var(--cell) * 1);
+    width: calc(var(--cell) * 3);
+    height: calc(var(--cell) * 3);
+  }
+
+  .sheet-note {
+    font-size: calc(var(--cell) * 0.78);
+  }
+
+  .sheet-earlier {
+    grid-row: 1 / -1;
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  .sheet-earlier ol {
+    justify-items: start;
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--cell) * 8));
+    gap: calc(var(--cell) * 2) calc(var(--cell) * 1);
+  }
+
+  .sheet-earlier .sheet-sum {
+    --pitch: clamp(0.5, round(down, calc(var(--room) / var(--squares)), 1), var(--pitch-max));
+    --pitch-max: 1;
+    --room: 8;
+    display: grid;
+    font-size: calc(var(--cell) * var(--pitch) * 0.98);
+  }
+
+  .sheet-earlier .sheet-square[data-sign] {
+    width: calc(var(--cell) * var(--pitch));
+  }
+
+  .sheet-earlier .sheet-row[data-answer] {
+    justify-content: flex-end;
+    min-width: calc(var(--cell) * var(--pitch) * var(--squares));
+    border-block: 2px solid var(--ink);
+    margin-block: -1px;
+  }
+
+  .sheet-earlier .sheet-row[data-answer]::before {
+    content: none;
+  }
+}

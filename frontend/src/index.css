@@ -8,6 +8,7 @@
 @import "@synthkit/styles/case.css";
 @import "@synthkit/styles/display.css";
 @import "@synthkit/styles/slide-switch.css";
+@import "./components/bevel/bevel.css";
 
 @custom-variant dark (&:is(.dark *));
 

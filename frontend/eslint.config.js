@@ -10,7 +10,6 @@ const REUSED_SOURCE = [
   "src/components/ui",
   "src/components/synthkit",
   "src/components/bevel",
-  "src/components/s7ui",
   "src/lib/synthkit.tsx",
   "src/lib/glyphs.tsx",
 ]
@@ -27,6 +26,10 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+    rules: {
+      // Each design file also exports its description, next to its components.
+      "react-refresh/only-export-components": "off",
     },
   },
 ])
