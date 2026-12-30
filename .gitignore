@@ -1,0 +1,19 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Go
+bin/
+*.out
+
+# Local settings and logs
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Design tool working files
+.impeccable/
