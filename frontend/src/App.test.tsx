@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { App } from "./App"
 import type { CalculatorClient } from "./calculator/client"
-import { createMockClient } from "./calculator/mock-client"
+import { createFakeClient } from "./calculator/fake-client"
 
-const instantClient = createMockClient({ latencyMs: 0 })
+const instantClient = createFakeClient()
 const silentClient: CalculatorClient = { calculate: () => new Promise(() => {}) }
 
 const key = (name: string) => screen.getByRole("button", { name })

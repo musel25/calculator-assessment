@@ -4,15 +4,17 @@ interface ErrorBody {
   error?: { code?: string; message?: string }
 }
 
-/** Calls the calculator service: POST {baseUrl}/api/v1/calculations. */
-export function createHttpClient(baseUrl: string): CalculatorClient {
+const TIMEOUT_MS = 10_000
+
+/** Calls the calculator service on the same address as the page. */
+export function createHttpClient(): CalculatorClient {
   return {
     async calculate(request, signal) {
-      const response = await fetch(`${baseUrl}/api/v1/calculations`, {
+      const response = await fetch("/api/v1/calculations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
-        signal,
+        signal: AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), ...(signal ? [signal] : [])]),
       })
       if (!response.ok) throw await toError(response)
       const { result } = (await response.json()) as { result: string }

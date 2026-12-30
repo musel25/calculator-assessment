@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { toFailure } from "./client"
-import { evaluate } from "./mock-client"
+import { evaluate } from "./fake-client"
 import { calculatorReducer, INITIAL_STATE, type CalculatorKey, type CalculatorState } from "./state"
 
 const WORDS: Record<string, CalculatorKey> = {

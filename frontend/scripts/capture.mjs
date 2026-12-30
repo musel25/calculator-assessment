@@ -4,7 +4,7 @@
  *   node scripts/capture.mjs <output folder> <state:size[@scale]>...
  *
  * state is one of the names in STATES. size is phone, desktop or WIDTHxHEIGHT.
- * The dev server must run (APP_URL, default http://localhost:5199).
+ * The app and the service must run (APP_URL, default http://localhost:5173).
  */
 import { mkdir } from "node:fs/promises"
 import { join } from "node:path"
@@ -12,13 +12,13 @@ import { chromium } from "playwright"
 
 /**
  * type: the keys to press first. hold: a key that stays down. tabs: how often to press Tab.
- * pointer: the place of the mouse, as parts of the screen. frozen: stops the clock, so no answer can arrive.
+ * pointer: the place of the mouse, as parts of the screen. silent: the service does not answer.
  */
 const STATES = {
   empty: {},
   typing: { type: "345*1.0" },
   operator: { type: "345*" },
-  waiting: { type: "345*1.08=", frozen: true },
+  waiting: { type: "345*1.08=", silent: true },
   answer: { type: "345*1.08=" },
   error: { type: "345/0=" },
   long: { type: "987654321.12*123456.789n=" },
@@ -32,7 +32,7 @@ const SIZES = { phone: [390, 844], desktop: [1280, 800] }
 const WORKERS = 6
 
 const [folder, ...shots] = process.argv.slice(2)
-const base = process.env.APP_URL ?? "http://localhost:5199"
+const base = process.env.APP_URL ?? "http://localhost:5173"
 await mkdir(folder, { recursive: true })
 
 const browser = await chromium.launch()
@@ -47,7 +47,7 @@ async function work() {
     const [name, rest = "phone"] = shot.split(":")
     const [size, scale = size === "phone" ? 2 : 1] = rest.split("@")
     const [width, height] = SIZES[size] ?? size.split("x").map(Number)
-    const { type = "", hold, tabs = 0, pointer, frozen } = STATES[name]
+    const { type = "", hold, tabs = 0, pointer, silent } = STATES[name]
 
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(scale) })
     page.on("console", (message) => {
@@ -55,11 +55,10 @@ async function work() {
     })
     page.on("pageerror", (error) => problems.add(`${shot}: ${error.message}`))
 
-    if (frozen) await page.clock.install()
+    if (silent) await page.route("**/api/**", () => {})
     await page.goto(base)
     await page.locator(".device").waitFor()
     await page.evaluate(() => document.fonts.ready)
-    if (frozen) await page.clock.pauseAt(Date.now() + 60_000)
 
     for (const key of type) await page.keyboard.press(key === "=" ? "Enter" : key)
     for (let tab = 0; tab < tabs; tab++) await page.keyboard.press("Tab")

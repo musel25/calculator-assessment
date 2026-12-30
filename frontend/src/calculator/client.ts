@@ -10,7 +10,13 @@ export interface CalculationRequest {
 }
 
 export type CalculationErrorCode =
-  "DIVISION_BY_ZERO" | "NEGATIVE_SQUARE_ROOT" | "OUT_OF_RANGE" | "INVALID_OPERAND" | "INCOMPLETE" | "UNAVAILABLE"
+  | "DIVISION_BY_ZERO"
+  | "NEGATIVE_SQUARE_ROOT"
+  | "UNDEFINED_POWER"
+  | "OUT_OF_RANGE"
+  | "INVALID_OPERAND"
+  | "INCOMPLETE"
+  | "UNAVAILABLE"
 
 export interface CalculationFailure {
   code: CalculationErrorCode
@@ -41,9 +47,13 @@ export const FAILURES = {
     code: "NEGATIVE_SQUARE_ROOT",
     message: "A negative number has no real square root. Use zero or more.",
   },
+  UNDEFINED_POWER: {
+    code: "UNDEFINED_POWER",
+    message: "This power has no real answer. Use a whole exponent.",
+  },
   OUT_OF_RANGE: {
     code: "OUT_OF_RANGE",
-    message: "The answer is too large to show. Use smaller numbers.",
+    message: "The answer is too large or too small. Use other numbers.",
   },
   INVALID_OPERAND: {
     code: "INVALID_OPERAND",

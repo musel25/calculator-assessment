@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import type { CalculatorClient } from "./client"
 import { useCalculatorKeyboard } from "./keyboard"
-import { createMockClient } from "./mock-client"
+import { createFakeClient } from "./fake-client"
 import { useCalculator } from "./use-calculator"
 
 function Harness({ client }: { client: CalculatorClient }) {
@@ -20,7 +20,7 @@ function Harness({ client }: { client: CalculatorClient }) {
 
 describe("useCalculator with a keyboard", () => {
   it("calculates what the user types", async () => {
-    render(<Harness client={createMockClient({ latencyMs: 0 })} />)
+    render(<Harness client={createFakeClient()} />)
     await userEvent.keyboard("6*7{Enter}")
     expect(await screen.findByText("42")).toBeInTheDocument()
   })
@@ -47,7 +47,7 @@ describe("useCalculator with a keyboard", () => {
   })
 
   it("lets Enter press the button that has the focus", async () => {
-    render(<Harness client={createMockClient({ latencyMs: 0 })} />)
+    render(<Harness client={createFakeClient()} />)
     act(() => screen.getByText("seven").focus())
     await userEvent.keyboard("{Enter}")
     expect(screen.getByRole("status")).toHaveTextContent("7")
@@ -55,7 +55,7 @@ describe("useCalculator with a keyboard", () => {
 
   it("reports the key that is down, so the screen can show it", async () => {
     const user = userEvent.setup()
-    render(<Harness client={createMockClient({ latencyMs: 0 })} />)
+    render(<Harness client={createFakeClient()} />)
     await user.keyboard("{5>}")
     expect(screen.getByTestId("held")).toHaveTextContent("5")
     await user.keyboard("{/5}")
