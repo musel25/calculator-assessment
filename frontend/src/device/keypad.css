@@ -1,0 +1,355 @@
+/*
+ * The keys are soft silicone rubber. Rubber has no sharp edge and no sharp reflection: the top runs into the sides
+ * in one wide curve, and the shaded side keeps a strong colour, because light goes into the material.
+ *
+ * --press goes from 0 (up) to 1 (down). The body, the dent and the shadow all follow it.
+ */
+@property --press {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.keypad {
+  isolation: isolate;
+  display: grid;
+  grid-template-areas:
+    "sqrt  power   negate  backspace"
+    "clear clear   percent divide"
+    "n7    n8      n9      multiply"
+    "n4    n5      n6      subtract"
+    "n1    n2      n3      add"
+    "n0    n0      decimal equals";
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: var(--v);
+  /* The space round the outer keys is outside the grid, so the keys line up with the glass. */
+  margin: calc(var(--u) * -0.065) calc(var(--u) * -0.045);
+}
+
+@container scene (min-width: 700px) or (min-aspect-ratio: 3/4) {
+  .keypad {
+    grid-template-areas:
+      "sqrt    n7 n8 n9      divide   clear"
+      "power   n4 n5 n6      multiply backspace"
+      "percent n1 n2 n3      subtract equals"
+      "negate  n0 n0 decimal add      equals";
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.key {
+  --cap: #ece8df;
+  --lit: #fffdf8;
+  --side: #c9bda9;
+  --deep: #a08f76;
+  --shade: rgb(96 78 50 / 0.2);
+  --ink: #17224f;
+
+  /* The part of the front side that is visible, and the part of the top that covers the case at the back. */
+  --rise: calc(var(--u) * 0.12);
+  --lift: calc(var(--u) * 0.075);
+  --gap: calc(var(--u) * 0.014);
+  --corner: calc(var(--u) * 0.23);
+
+  position: relative;
+  margin: calc(var(--u) * 0.065) calc(var(--u) * 0.045);
+  padding: 0;
+  border: 0;
+  border-radius: var(--corner);
+  background: linear-gradient(#0c1650, #050a2a 40%);
+  color: var(--ink);
+  font:
+    540 calc(var(--u) * 0.35) / 1 "Archivo Variable",
+    sans-serif;
+  font-stretch: 106%;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* The edge of the hole. Its front side faces the light. */
+  box-shadow:
+    0 0 0 max(1px, calc(var(--u) * 0.01)) rgb(6 12 54 / 0.6),
+    calc(var(--u) * 0.008) calc(var(--u) * 0.016) 0 0 rgb(132 162 255 / 0.26);
+  /* Rubber comes back slowly and hardly swings. */
+  transition: --press 380ms linear(0, 0.2 6%, 0.52 14%, 0.79 23%, 0.95 33%, 1.025 45%, 1.02 60%, 1);
+}
+
+/* The shadow of the key on the case. It is below all keys, and it becomes short when the key goes down. */
+.key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    calc(var(--u) * (0.025 - var(--press) * 0.02)) calc(var(--u) * (0.06 - var(--press) * 0.05)) calc(var(--u) * 0.06)
+      rgb(3 7 40 / calc(0.46 - var(--press) * 0.26)),
+    calc(var(--u) * (0.08 - var(--press) * 0.07)) calc(var(--u) * (0.17 - var(--press) * 0.15))
+      calc(var(--u) * (0.19 - var(--press) * 0.12)) rgb(3 7 40 / calc(0.4 - var(--press) * 0.24));
+}
+
+.key:active,
+.key[data-held] {
+  --press: 1;
+  transition: --press 60ms ease-out;
+}
+
+.key[data-kind="operator"] {
+  --cap: #62aae8;
+  --lit: #a5d4fb;
+  --side: #2b77bd;
+  --deep: #174f8b;
+  --shade: rgb(8 52 122 / 0.26);
+  --ink: #0a1a45;
+  font-size: calc(var(--u) * 0.42);
+}
+
+.key[data-kind="function"] {
+  --cap: #293a76;
+  --lit: #5268b0;
+  --side: #141e4c;
+  --deep: #0a1030;
+  --shade: rgb(3 7 38 / 0.4);
+  --ink: #e9eeff;
+}
+
+.key[data-kind="equals"] {
+  --cap: #f67c1a;
+  --lit: #ffb873;
+  --side: #cb4e00;
+  --deep: #8f3000;
+  --shade: rgb(156 38 0 / 0.36);
+  --ink: #2a1000;
+  font-size: calc(var(--u) * 0.42);
+}
+
+/* The hole hides what goes below the case, but the key can stand out at the back. */
+.key-hole {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(var(--u) * -0.2) calc(var(--u) * 0.012) var(--gap) round 0 0 var(--corner) var(--corner));
+}
+
+/* The edge of the hole throws a shadow on a key that is down. */
+.key-hole::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--corner);
+  box-shadow: inset calc(var(--u) * 0.025) calc(var(--u) * 0.045) calc(var(--u) * 0.06)
+    rgb(3 7 36 / calc(0.5 * var(--press)));
+}
+
+/* The front edge of the hole keeps the lowest part of the key dark, at every height. */
+.key-hole::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--gap);
+  height: calc(var(--u) * 0.05);
+  border-radius: 0 0 var(--corner) var(--corner);
+  background: linear-gradient(to top, rgb(3 6 32 / 0.5), transparent);
+}
+
+/* The body. Its upper and left shoulders turn to the light, the others turn away. At full travel the top is level with the case. */
+.key-body {
+  position: absolute;
+  inset: calc(var(--lift) * -1) calc(var(--u) * 0.012) var(--gap);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-bottom: var(--rise);
+  border-radius: var(--corner);
+  background: linear-gradient(to top, var(--deep), var(--side) calc(var(--rise) * 1.1), var(--cap) 60%);
+  box-shadow:
+    inset calc(var(--u) * 0.022) calc(var(--u) * 0.03) calc(var(--u) * 0.05)
+      color-mix(in oklab, var(--lit), var(--cap) calc(var(--press) * 65%)),
+    inset calc(var(--u) * -0.02) 0 calc(var(--u) * 0.05) var(--side);
+  translate: 0 calc(var(--press) * (var(--lift) + var(--gap)));
+}
+
+/* The top. A blurred shadow in its own colour carries it over the shoulders, so there is no line between top and side. */
+.key-cap {
+  position: absolute;
+  inset: calc(var(--u) * 0.1) calc(var(--u) * 0.11) calc(var(--rise) + var(--u) * 0.085);
+  border-radius: calc(var(--corner) * 0.55);
+  background: var(--cap);
+  box-shadow: 0 0 calc(var(--u) * 0.06) calc(var(--u) * 0.06) var(--cap);
+}
+
+/* The skin: the top is a low pillow, a finger makes a dent in it, and fine bumps make it matt. */
+.key-skin,
+.key-skin::after {
+  position: absolute;
+  inset: 0;
+}
+
+.key-skin {
+  background:
+    radial-gradient(
+      52% 50% at 50% 42%,
+      rgb(from var(--shade) r g b / calc(alpha * 1.5 * var(--press))),
+      transparent 100%
+    ),
+    radial-gradient(
+      75% 70% at 30% 14%,
+      color-mix(in oklab, var(--lit), transparent calc(38% + var(--press) * 35%)),
+      transparent 100%
+    ),
+    radial-gradient(90% 85% at 84% 104%, var(--shade), transparent 88%);
+}
+
+.key-skin::after {
+  content: "";
+  background: var(--bumps) 0 0 / 84px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+/* Soft light is weak on a strong orange. */
+.key[data-kind="equals"] .key-skin::after {
+  opacity: 0.8;
+}
+
+.key-legend {
+  position: relative;
+  display: grid;
+  scale: calc(1 - var(--press) * 0.035);
+}
+
+/* The font puts + − × ÷ = lower than its digits. This brings them back to the centre of the key. */
+[data-kind="operator"] .key-legend,
+[data-kind="equals"] .key-legend {
+  translate: 0 -0.08em;
+}
+
+/* The operator that waits for its second number stays most of the way down. */
+.key[data-armed] {
+  --press: 0.7;
+}
+
+.key[data-armed][data-kind="operator"] {
+  --cap: #7dc0f3;
+  --lit: #bfe3ff;
+  --side: #3d8bd0;
+}
+
+.key[data-armed][data-kind="function"] {
+  --cap: #3a4e90;
+  --lit: #667cc4;
+  --side: #22306c;
+}
+
+.key:focus-visible {
+  outline: 3px solid transparent;
+}
+
+/* The ring goes round the raised key and not round its hole. It goes down with the key. */
+.key:focus-visible::after {
+  --ring: clamp(2.5px, var(--u) * 0.036, 4px);
+
+  content: "";
+  position: absolute;
+  inset: calc((var(--press) - 1) * var(--lift) - var(--ring)) calc(0px - var(--ring)) calc(var(--gap) - var(--ring));
+  z-index: 1;
+  border: clamp(2px, var(--u) * 0.024, 2.5px) solid #ffffff;
+  border-radius: calc(var(--corner) + var(--ring));
+  pointer-events: none;
+}
+
+.glyph {
+  width: 1.02em;
+  height: 1.02em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph-power {
+  translate: 0 0.06em;
+}
+
+.glyph-power sup {
+  position: relative;
+  top: -0.38em;
+  font-size: 0.64em;
+  font-weight: 640;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+/* One name in the grid for each key. */
+.key[data-key="sqrt"] {
+  grid-area: sqrt;
+}
+.key[data-key="power"] {
+  grid-area: power;
+}
+.key[data-key="negate"] {
+  grid-area: negate;
+}
+.key[data-key="backspace"] {
+  grid-area: backspace;
+}
+.key[data-key="clear"] {
+  grid-area: clear;
+}
+.key[data-key="percent"] {
+  grid-area: percent;
+}
+.key[data-key="divide"] {
+  grid-area: divide;
+}
+.key[data-key="multiply"] {
+  grid-area: multiply;
+}
+.key[data-key="subtract"] {
+  grid-area: subtract;
+}
+.key[data-key="add"] {
+  grid-area: add;
+}
+.key[data-key="equals"] {
+  grid-area: equals;
+}
+.key[data-key="decimal"] {
+  grid-area: decimal;
+}
+.key[data-key="0"] {
+  grid-area: n0;
+}
+.key[data-key="1"] {
+  grid-area: n1;
+}
+.key[data-key="2"] {
+  grid-area: n2;
+}
+.key[data-key="3"] {
+  grid-area: n3;
+}
+.key[data-key="4"] {
+  grid-area: n4;
+}
+.key[data-key="5"] {
+  grid-area: n5;
+}
+.key[data-key="6"] {
+  grid-area: n6;
+}
+.key[data-key="7"] {
+  grid-area: n7;
+}
+.key[data-key="8"] {
+  grid-area: n8;
+}
+.key[data-key="9"] {
+  grid-area: n9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition-duration: 1ms;
+  }
+}

@@ -1,0 +1,27 @@
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource-variable/handjet/wght.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #ebc9c0;
+  font-family: "Archivo Variable", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Text that only screen readers get. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
