@@ -63,11 +63,11 @@ cd backend && go test -cover ./...
 cd frontend && npm run check && npm run coverage
 ```
 
-| Part | Coverage |
+| Part | Statements covered |
 | --- | --- |
 | Backend, arithmetic | 98% |
 | Backend, HTTP | 88% |
-| Frontend | 99% |
+| Frontend | 97% |
 
 There are 61 backend tests and 119 frontend tests.
 
