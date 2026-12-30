@@ -73,6 +73,10 @@
   width: calc(var(--u) * var(--columns) + var(--pad) * 2);
   margin: auto;
   padding-bottom: var(--wall);
+}
+
+/* The 3D transform costs time in some browsers, so it is here only after the pointer moves. */
+.scene[data-tilt] .device {
   transform: perspective(1500px) rotateX(calc(var(--light-y) * -1.6deg)) rotateY(calc(var(--light-x) * 2deg));
 }
 

@@ -69,7 +69,7 @@ cd frontend && npm run check && npm run coverage
 | Backend, HTTP | 88% |
 | Frontend | 99% |
 
-There are 61 backend tests and 116 frontend tests.
+There are 61 backend tests and 119 frontend tests.
 
 Why these test cases:
 
@@ -116,6 +116,7 @@ Why these test cases:
 - Errors say what to do next.
 - It supports screen readers, visible focus, and reduced motion.
 - It works from 320 px phones to large screens. I tested it in Chrome and Firefox.
+- On a slow computer, the 3D tilt switches off by itself.
 
 ## Assumptions
 
