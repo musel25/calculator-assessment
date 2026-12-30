@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useReducer } from "react"
 import { toFailure, type CalculatorClient } from "./client"
-import type { Operation } from "./operations"
-import { calculatorReducer, INITIAL_STATE, type CalculatorKey, type CalculatorState, type Side } from "./state"
+import {
+  calculatorReducer,
+  INITIAL_STATE,
+  type CalculatorKey,
+  type CalculatorState,
+  type ExpressionEdit,
+} from "./state"
 
 export interface Calculator {
   state: CalculatorState
   press: (key: CalculatorKey) => void
-  setOperand: (side: Side, value: string) => void
-  setOperation: (operation: Operation | null) => void
+  edit: (change: ExpressionEdit) => void
   recall: (value: string) => void
   clearHistory: () => void
   load: (state: CalculatorState) => void
@@ -38,14 +42,13 @@ export function useCalculator(client: CalculatorClient, initialState = INITIAL_S
   }, [client, pending])
 
   const press = useCallback((key: CalculatorKey) => dispatch({ type: "press", key }), [])
-  const setOperand = useCallback((side: Side, value: string) => dispatch({ type: "setOperand", side, value }), [])
-  const setOperation = useCallback((operation: Operation | null) => dispatch({ type: "setOperation", operation }), [])
+  const edit = useCallback((change: ExpressionEdit) => dispatch({ type: "edit", change }), [])
   const recall = useCallback((value: string) => dispatch({ type: "recall", value }), [])
   const clearHistory = useCallback(() => dispatch({ type: "clearHistory" }), [])
   const load = useCallback((next: CalculatorState) => dispatch({ type: "load", state: next }), [])
 
   return useMemo(
-    () => ({ state, press, setOperand, setOperation, recall, clearHistory, load }),
-    [state, press, setOperand, setOperation, recall, clearHistory, load]
+    () => ({ state, press, edit, recall, clearHistory, load }),
+    [state, press, edit, recall, clearHistory, load]
   )
 }

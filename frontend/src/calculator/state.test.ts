@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { toFailure } from "./client"
 import { evaluate } from "./mock-client"
-import { calculatorReducer, INITIAL_STATE, type CalculatorKey, type CalculatorState } from "./state"
+import {
+  calculatorReducer,
+  INITIAL_STATE,
+  type CalculatorKey,
+  type CalculatorState,
+  type ExpressionEdit,
+} from "./state"
 
 const WORDS: Record<string, CalculatorKey> = {
   "+": "add",
@@ -195,14 +201,18 @@ describe("failures", () => {
 })
 
 describe("form input", () => {
-  it("sets each part directly and calculates it", () => {
-    const parts = [
-      { type: "setOperand", side: "left", value: "15" },
-      { type: "setOperation", operation: "percentage" },
-      { type: "setOperand", side: "right", value: "80" },
-    ] as const
-    const state = parts.reduce<CalculatorState>(calculatorReducer, INITIAL_STATE)
+  it("changes one part at a time and calculates the result", () => {
+    const edits: ExpressionEdit[] = [{ left: "15" }, { operation: "percentage" }, { right: "80" }]
+    const state = edits.reduce<CalculatorState>(
+      (current, change) => calculatorReducer(current, { type: "edit", change }),
+      INITIAL_STATE
+    )
     expect(settle(press(state, "=")).answer).toBe("12")
+  })
+
+  it("removes the old answer when a part changes", () => {
+    const edited = calculatorReducer(run("2+3="), { type: "edit", change: { right: "4" } })
+    expect(edited).toMatchObject({ left: "2", operation: "add", right: "4", answer: null })
   })
 
   it("puts an earlier answer into the number that is waiting", () => {

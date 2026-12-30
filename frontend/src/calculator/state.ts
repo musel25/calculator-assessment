@@ -51,10 +51,12 @@ export interface CalculatorState {
   nextId: number
 }
 
+/** The parts of a calculation that a text field can change. */
+export type ExpressionEdit = Partial<Pick<CalculatorState, "left" | "operation" | "right">>
+
 export type InputAction =
   | { type: "press"; key: CalculatorKey }
-  | { type: "setOperand"; side: Side; value: string }
-  | { type: "setOperation"; operation: Operation | null }
+  | { type: "edit"; change: ExpressionEdit }
   | { type: "recall"; value: string }
 
 export type CalculatorAction =
@@ -98,10 +100,8 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
   switch (action.type) {
     case "press":
       return press(state, action.key)
-    case "setOperand":
-      return { ...state, [action.side]: action.value, answer: null, failure: null }
-    case "setOperation":
-      return { ...state, operation: action.operation, answer: null, failure: null }
+    case "edit":
+      return { ...state, ...action.change, answer: null, failure: null }
     case "recall":
       return recall(state, action.value)
   }
