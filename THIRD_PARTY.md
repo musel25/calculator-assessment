@@ -1,7 +1,8 @@
 # Parts from other projects
 
-| Part | Where it is used | License |
+| Part | Used for | License |
 | --- | --- | --- |
-| [decimal.js](https://github.com/MikeMcl/decimal.js) | Exact numbers in the client that stands in for the service | MIT |
-| [Archivo](https://github.com/Omnibus-Type/Archivo), from [Fontsource](https://fontsource.org) | Key legends and name plate | OFL-1.1 |
-| [Handjet](https://github.com/rosettatype/handjet), from [Fontsource](https://fontsource.org) | Dot-matrix line of the display | OFL-1.1 |
+| [apd](https://github.com/cockroachdb/apd) | Exact decimal numbers in the service | Apache-2.0 |
+| [decimal.js](https://github.com/MikeMcl/decimal.js) | Exact numbers in the frontend tests | MIT |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) | Letters on the keys | OFL-1.1 |
+| [Handjet](https://github.com/rosettatype/handjet) | Small text on the display | OFL-1.1 |
