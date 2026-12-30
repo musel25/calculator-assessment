@@ -111,7 +111,7 @@
   padding: 0.04em 0.22em;
   border-radius: 0.12em;
   font-size: max(9.5px, calc(var(--u) * 0.23));
-  opacity: 0.06;
+  opacity: 0.03;
 }
 
 /* A fast answer must not make the flag flicker, so BUSY comes on late. */

@@ -23,7 +23,7 @@ export function Glyph({ name }: { name: CalculatorKey }) {
     case "decimal":
       return (
         <svg viewBox="0 0 24 24" className="glyph" aria-hidden>
-          <circle cx="12" cy="14.6" r="1.1" />
+          <circle cx="12" cy="13.2" r="1.3" fill="currentColor" />
         </svg>
       )
     case "backspace":

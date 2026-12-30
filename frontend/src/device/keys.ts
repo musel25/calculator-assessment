@@ -15,7 +15,8 @@ const digit = (name: Digit): KeyInfo => ({ name, label: name, kind: "digit", sho
 /** All keys in tab order: first the functions, then the digits, the operators and equals. CSS places them. */
 export const KEYS: KeyInfo[] = [
   { name: "sqrt", label: "Square root", kind: "function", shortcut: "R" },
-  { name: "power", label: "Power", kind: "function", shortcut: "^" },
+  // The name of a key must contain the text that is printed on it. Voice control needs this.
+  { name: "power", label: "Power, xy", kind: "function", shortcut: "^" },
   { name: "negate", label: "Change sign", kind: "function", shortcut: "N" },
   { name: "backspace", label: "Delete last digit", kind: "function", shortcut: "Backspace" },
   { name: "clear", label: "Clear", kind: "function", shortcut: "Escape" },

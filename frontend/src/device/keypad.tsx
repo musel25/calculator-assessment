@@ -46,7 +46,7 @@ const Key = ({ info: { name, label, kind, shortcut }, isHeld, isArmed, onPress }
     onMouseDown={keepFocus}
     onClick={() => onPress(name)}
   >
-    <span className="key-hole">
+    <span className="key-hole" aria-hidden>
       <span className="key-body">
         <span className="key-cap" />
         <span className="key-skin" />
