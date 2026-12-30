@@ -116,6 +116,8 @@
 
 /* A fast answer must not make the flag flicker, so BUSY comes on late. */
 .lcd-flag[data-on="busy"] {
+  font-size: max(12px, calc(var(--u) * 0.27));
+  font-weight: 640;
   opacity: 1;
   transition: opacity 0s 250ms;
 }

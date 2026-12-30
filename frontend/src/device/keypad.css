@@ -69,7 +69,7 @@
   /* The edge of the hole. Its front side faces the light. */
   box-shadow:
     0 0 0 max(1px, calc(var(--u) * 0.01)) rgb(6 12 54 / 0.6),
-    calc(var(--u) * 0.008) calc(var(--u) * 0.02) 0 0 rgb(132 162 255 / 0.42);
+    calc(var(--u) * 0.008) calc(var(--u) * 0.016) 0 0 rgb(132 162 255 / 0.26);
   /* Rubber comes back slowly and hardly swings. */
   transition: --press 380ms linear(0, 0.2 6%, 0.52 14%, 0.79 23%, 0.95 33%, 1.025 45%, 1.02 60%, 1);
 }
