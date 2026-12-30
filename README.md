@@ -2,9 +2,9 @@
 
 A calculator with a React frontend and a Go service. The service does all the arithmetic.
 
-[![Watch the demo](docs/calculator.webp)](docs/demo.mp4)
+![Demo of the calculator](docs/demo.gif)
 
-**[Try it live: calculator.musel.dev](https://calculator.musel.dev)** · **[▶ Watch the demo video](docs/demo.mp4)**
+**[Try it live: calculator.musel.dev](https://calculator.musel.dev)** · **[▶ Demo video in full quality](docs/demo.mp4)**
 
 ## Run it
 
