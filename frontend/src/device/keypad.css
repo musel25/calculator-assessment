@@ -162,7 +162,8 @@
   border-radius: var(--corner);
   background: linear-gradient(to top, var(--deep), var(--side) calc(var(--rise) * 1.1), var(--cap) 60%);
   box-shadow:
-    inset calc(var(--u) * 0.022) calc(var(--u) * 0.03) calc(var(--u) * 0.05) var(--lit),
+    inset calc(var(--u) * 0.022) calc(var(--u) * 0.03) calc(var(--u) * 0.05)
+      color-mix(in oklab, var(--lit), var(--cap) calc(var(--press) * 65%)),
     inset calc(var(--u) * -0.02) 0 calc(var(--u) * 0.05) var(--side);
   translate: 0 calc(var(--press) * (var(--lift) + var(--gap)));
 }
@@ -190,7 +191,11 @@
       rgb(from var(--shade) r g b / calc(alpha * 1.5 * var(--press))),
       transparent 100%
     ),
-    radial-gradient(75% 70% at 30% 14%, color-mix(in oklab, var(--lit), transparent 38%), transparent 100%),
+    radial-gradient(
+      75% 70% at 30% 14%,
+      color-mix(in oklab, var(--lit), transparent calc(38% + var(--press) * 35%)),
+      transparent 100%
+    ),
     radial-gradient(90% 85% at 84% 104%, var(--shade), transparent 88%);
 }
 
@@ -241,12 +246,14 @@
 
 /* The ring goes round the raised key and not round its hole. It goes down with the key. */
 .key:focus-visible::after {
+  --ring: clamp(2.5px, var(--u) * 0.036, 4px);
+
   content: "";
   position: absolute;
-  inset: calc((var(--press) - 1) * var(--lift) - 4px) -4px -4px;
+  inset: calc((var(--press) - 1) * var(--lift) - var(--ring)) calc(0px - var(--ring)) calc(var(--gap) - var(--ring));
   z-index: 1;
-  border: 2.5px solid #ffffff;
-  border-radius: calc(var(--corner) + 4px);
+  border: clamp(2px, var(--u) * 0.024, 2.5px) solid #ffffff;
+  border-radius: calc(var(--corner) + var(--ring));
   pointer-events: none;
 }
 

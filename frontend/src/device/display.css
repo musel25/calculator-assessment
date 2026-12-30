@@ -99,7 +99,7 @@
 /* The place of the flag at the right stays free, so a long calculation cannot run into it. */
 .lcd-line {
   height: calc(var(--u) * 0.36);
-  font-size: min(calc(var(--u) * 0.4), calc((100cqi - var(--u) * 0.5) / var(--length) / 0.27));
+  font-size: min(calc(var(--u) * 0.4), calc((100cqi - var(--u) * 0.85) / var(--length) / 0.27));
   white-space: nowrap;
   word-spacing: 0.12em;
 }
